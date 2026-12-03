@@ -12,12 +12,11 @@
 		packages = forAllSystems (system:
 		let
 			pkgs = nixpkgs.legacyPackages.${system};
-			wrap2nix-pkg = pkgs.callPackage ./package.nix {
-				lak_install_targets = [ "wrap2nix" ];
-			};
+			wrap2nix-pkg = pkgs.callPackage ./tools/wrap2nix/package.nix {};
 			wrap2nix = "${wrap2nix-pkg}/bin/wrap2nix";
 		in
 		{
+			wrap2nix = wrap2nix-pkg;
 			lak = pkgs.callPackage ./package.nix {
 				wrap2nix = wrap2nix;
 				lak_install_targets = [
