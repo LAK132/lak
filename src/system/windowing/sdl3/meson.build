@@ -2,7 +2,7 @@
 # 	subproject('SDL3')
 # 	sdl3_dep = dependency('SDL3')
 # else
-	sdl3_dep = dependency('SDL3')
+	sdl3_dep = dependency('SDL3', 'sdl3')
 # endif
 
 _lakwindowing_dependencies = [
