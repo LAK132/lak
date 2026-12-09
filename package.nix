@@ -42,18 +42,11 @@
 }:
 
 let
-	options =
-		(meson2nix.readOptions ./meson_options.txt) // {
-			cobalt_cmake_no_download = {
-				type = "boolean";
-				value = true;
-			};
-		} //
-		overrideOptions;
-
-	subprojects = (import ./nix/subprojects.nix { inherit stdenv pkgs meson2nix options; });
-
-	opts = meson2nix.optionsToAttrs options;
+	subprojects = (import ./nix/subprojects.nix {
+		inherit stdenv pkgs meson2nix overrideOptions;
+	});
+	options = (import ./nix/options.nix { inherit meson2nix overrideOptions; });
+	opts = options.options;
 
 	vulkanTargets = [
 		"basic_program"
@@ -65,36 +58,6 @@ let
 		"x3f-view"
 	];
 	vulkanInstallTargets = builtins.filter (t: builtins.any (ts: t == ts) vulkanTargets) opts.lak_install_targets;
-
-	nativeBuildInputs = [
-		git
-		meson
-		ninja
-		gcc
-		cmake
-		pkg-config
-		python3
-	] ++ lib.optionals opts.lak_enable_windowing ([
-		sdl3
-	] ++ lib.optionals stdenv.hostPlatform.isLinux [
-		libglvnd
-		libgbm
-		libffi
-		cairo
-
-		libxau
-		libxdmcp
-		libxcb
-		libx11
-		libxrandr
-		libxkbcommon
-
-		wayland-scanner
-		wayland-protocols
-		egl-wayland
-		wayland
-		libdecor
-	]);
 in
 stdenv.mkDerivation (finalAttrs: {
 	pname = "lak";
@@ -110,20 +73,49 @@ stdenv.mkDerivation (finalAttrs: {
 	# runs out of ram in release builds
 	mesonBuildType = "debug";
 
-	nativeBuildInputs = nativeBuildInputs ++ [
+	nativeBuildInputs = [
+		git
+		meson
+		ninja
+		gcc
+		cmake
+		pkg-config
+		python3
 		makeWrapper
-	];
+	] ++ lib.optionals opts.lak_enable_windowing ([
+		sdl3
+	] ++ lib.optionals stdenv.hostPlatform.isLinux [
+		libglvnd
+		libgbm
+		libffi
+		cairo
+		# X11
+		libxau
+		libxdmcp
+		libxcb
+		libx11
+		libxrandr
+		libxkbcommon
+		# Wayland
+		wayland-scanner
+		wayland-protocols
+		egl-wayland
+		wayland
+		libdecor
+	]);
 
 	buildInputs = lib.optionals opts.lak_enable_windowing ([
 		sdl3
 	] ++ lib.optionals stdenv.hostPlatform.isLinux [
+		# X11
 		libxkbcommon
+		# Wayland
 		wayland
 	] ++ lib.optionals subprojects.needsVulkan [
 		vulkan-loader
 	]);
 
-	mesonFlags = meson2nix.optionsToFlags options;
+	mesonFlags = options.mesonFlags;
 
 	postPatch = subprojects.postPatch;
 

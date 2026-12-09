@@ -2,11 +2,12 @@
 	stdenv,
 	pkgs,
 	meson2nix,
-	options,
+	overrideOptions,
 }:
 
 let
-	opts = meson2nix.optionsToAttrs options;
+	options = (import ./options.nix { inherit meson2nix overrideOptions; });
+	opts = options.options;
 
 	needsCobalt =
 		opts.lak_enable_windowing &&
@@ -57,7 +58,8 @@ let
 	]) (w: meson2nix.fetchWrap ./../. w));
 in
 {
-	needsCobalt = needsCobalt;
-	needsVulkan = needsVulkan;
+	inherit
+		needsCobalt
+		needsVulkan;
 	postPatch = pkgs.lib.concatMapStrings meson2nix.symlinkSubproject wraps;
 }

@@ -101,6 +101,27 @@ let
 
 	options2nix = "${pkg}/bin/options2nix";
 	readOptions = o: import (pkgs.runCommand "options2nix" {} ''${options2nix} "${o}" "$out"'');
+	makeString = (name: v:
+		assert lib.assertMsg (builtins.isString v) "expected string, got ${builtins.typeOf v}";
+		{ ${name} = { type = "string"; value = v; }; });
+	makeBool = (name: v:
+		assert lib.assertMsg (builtins.isBool v) "expected bool, got ${builtins.typeOf v}";
+		{ ${name} = { type = "boolean"; value = v; }; });
+	makeCombo = (name: v:
+		assert lib.assertMsg (builtins.isList v) "expected list, got ${builtins.typeOf v}";
+		assert lib.assertMsg (builtins.all builtins.isString v) "expected list of string";
+		{ ${name} = { type = "combo"; value = v; }; });
+	makeInt = (name: v:
+		assert lib.assertMsg (builtins.isInt v) "expected int, got ${builtins.typeOf v}";
+		{ ${name} = { type = "integer"; value = v; }; });
+	makeArray = (name: v:
+		assert lib.assertMsg (builtins.isList v) "expected list, got ${builtins.typeOf v}";
+		assert lib.assertMsg (builtins.all builtins.isString v) "expected list of string";
+		{ ${name} = { type = "array"; value = v; }; });
+	makeFeature = (name: v:
+		assert lib.assertMsg (builtins.isString v) "expected string, got ${builtins.typeOf v}";
+		assert lib.assertMsg (v == "enabled" || v == "disabled" || v == "auto") "expected \"enabled\", \"disabled\", or \"auto\", got ${v}";
+		{ ${name} = { type = "feature"; value = v; }; });
 	optionsToFlags = name: o:
 		if (o.type == "string") then (pkgs.lib.mesonOption name
 			(if o?value then o.value else ""))
@@ -131,12 +152,20 @@ let
 		null;
 in
 {
-	readWrap = readWrap;
-	fetchWrap = fetchWrap;
-	symlinkWrap = symlinkWrap;
-	symlinkSubproject = symlinkSubproject;
+	inherit
+		readWrap
+		fetchWrap
+		symlinkWrap
+		symlinkSubproject
 
-	readOptions = readOptions;
+		readOptions
+		makeString
+		makeBool
+		makeCombo
+		makeInt
+		makeArray
+		makeFeature;
+
 	optionsToFlags = opts: builtins.attrValues (builtins.mapAttrs optionsToFlags opts);
 	optionsToAttrs = opts: builtins.mapAttrs optionsToAttrs opts;
 }
