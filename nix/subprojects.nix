@@ -6,10 +6,7 @@
 }:
 
 let
-	nixWraps = (import ./wraps.nix { inherit pkgs meson2nix; });
-	nixOptions = (import ./options.nix { inherit pkgs meson2nix; });
-
-	opts = nixOptions.asAttrSet options;
+	opts = meson2nix.optionsToAttrs options;
 
 	needsCobalt =
 		opts.lak_enable_windowing &&
@@ -57,11 +54,10 @@ let
 		"stb-f1c79c0"
 	] ++ pkgs.lib.optionals opts.lak_enable_godot_cpp [
 		"godot-cpp-4.5.0"
-	]) (w: nixWraps.wrap ./../. w));
+	]) (w: meson2nix.fetchWrap ./../. w));
 in
 {
 	needsCobalt = needsCobalt;
 	needsVulkan = needsVulkan;
-	postPatch = pkgs.lib.optionalString (meson2nix != null)
-		(pkgs.lib.concatMapStrings nixWraps.symlinkSubproject wraps);
+	postPatch = pkgs.lib.concatMapStrings meson2nix.symlinkSubproject wraps;
 }

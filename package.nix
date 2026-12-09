@@ -42,11 +42,9 @@
 }:
 
 let
-	nixOptions = (import ./nix/options.nix { inherit pkgs meson2nix; });
 	subprojects = (import ./nix/subprojects.nix { inherit stdenv pkgs meson2nix options; });
 
-	opts = nixOptions.asAttrSet options;
-	mesonFlags = nixOptions.asMesonFlags options;
+	opts = meson2nix.optionsToAttrs options;
 
 	vulkanTargets = [
 		"basic_program"
@@ -116,7 +114,7 @@ stdenv.mkDerivation (finalAttrs: {
 		vulkan-loader
 	]);
 
-	mesonFlags = mesonFlags;
+	mesonFlags = meson2nix.optionsToFlags options;
 
 	postPatch = subprojects.postPatch;
 

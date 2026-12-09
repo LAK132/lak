@@ -12,9 +12,8 @@
 		packages = forAllSystems (system:
 		let
 			pkgs = nixpkgs.legacyPackages.${system};
-			meson2nix = pkgs.callPackage ./nix/package.nix {};
-			options2nix = pkgs.callPackage ./nix/options.nix { meson2nix = meson2nix; };
-			options = (options2nix.readOptions ./meson_options.txt) // {
+			meson2nix = pkgs.callPackage ./nix/meson2nix.nix {};
+			options = (meson2nix.readOptions ./meson_options.txt) // {
 				cobalt_cmake_no_download = {
 					type = "boolean";
 					value = true;

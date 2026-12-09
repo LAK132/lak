@@ -6,14 +6,12 @@
 }:
 
 let
-	nixWraps = (import ./wraps.nix { inherit pkgs meson2nix; });
-
 	cobaltCacheDir = "External/Cache";
 
-	cobaltWrap = nixWraps.wrap ./../. "Cobalt";
+	cobaltWrap = meson2nix.fetchWrap ./../. "Cobalt";
 
 	cobaltDep = name: src: { name = name; src = src; };
-	symlinkCobaltDep = w: nixWraps.symlinkWrap "$out/${cobaltCacheDir}" w;
+	symlinkCobaltDep = w: meson2nix.symlinkWrap "$out/${cobaltCacheDir}" w;
 
 	cobaltDepFromGit = out: repo:
 		cobaltDep out (pkgs.fetchgit repo);
