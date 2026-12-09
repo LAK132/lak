@@ -38,10 +38,19 @@
 	libdecor,
 
 	meson2nix,
-	options,
+	overrideOptions ? {},
 }:
 
 let
+	options =
+		(meson2nix.readOptions ./meson_options.txt) // {
+			cobalt_cmake_no_download = {
+				type = "boolean";
+				value = true;
+			};
+		} //
+		overrideOptions;
+
 	subprojects = (import ./nix/subprojects.nix { inherit stdenv pkgs meson2nix options; });
 
 	opts = meson2nix.optionsToAttrs options;

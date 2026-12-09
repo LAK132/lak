@@ -13,19 +13,10 @@
 		let
 			pkgs = nixpkgs.legacyPackages.${system};
 			meson2nix = pkgs.callPackage ./nix/meson2nix.nix {};
-			options = (meson2nix.readOptions ./meson_options.txt) // {
-				cobalt_cmake_no_download = {
-					type = "boolean";
-					value = true;
-				};
-			};
 		in
 		{
 			meson2nix = meson2nix;
-			lak = pkgs.callPackage ./package.nix {
-				meson2nix = meson2nix;
-				options = options;
-			};
+			lak = pkgs.callPackage ./package.nix { inherit meson2nix; };
 			default = self.packages.${system}.lak;
 		});
 	};
