@@ -1,10 +1,10 @@
 {
 	pkgs,
-	wrap2nix,
+	meson2nix,
 }:
 
 let
-	readWrap = w: import (pkgs.runCommand "wrap2nix" {} ''${wrap2nix} ${w} $out'');
+	readWrap = w: import (pkgs.runCommand "wrap2nix" {} ''${meson2nix}/bin/wrap2nix ${w} $out'');
 
 	wrapDiff = parent: name: wrap: src: if wrap?diff_files then (pkgs.applyPatches {
 		name = "patched-${name}";

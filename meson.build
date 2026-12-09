@@ -216,6 +216,47 @@ foreach renderer : get_option('cobalt_renderer')
 	endif
 endforeach
 
+# get_option('cobalt_support') filtered by host machine system requirements
+lak_cobalt_enabled_support = []
+foreach support : get_option('cobalt_support')
+	support_warning = 'Cobalt @0@ support is not available on @1@ systems'
+	if support == 'Win32'
+		if host_machine.system() == 'windows'
+			lak_cobalt_enabled_support += support
+		else
+			warning(support_warning.format(support, host_machine.system()))
+		endif
+	elif support == 'AppKit'
+		if host_machine.system() == 'darwin'
+			lak_cobalt_enabled_support += support
+		else
+			warning(support_warning.format(support, host_machine.system()))
+		endif
+	elif support == 'Wayland'
+		if host_machine.system() == 'linux'
+			lak_cobalt_enabled_support += support
+		else
+			warning(support_warning.format(support, host_machine.system()))
+		endif
+	elif support == 'Xlib'
+		if host_machine.system() == 'linux'
+			lak_cobalt_enabled_support += support
+		else
+			warning(support_warning.format(support, host_machine.system()))
+		endif
+	elif support == 'XCB'
+		if host_machine.system() == 'linux'
+			lak_cobalt_enabled_support += support
+		else
+			warning(support_warning.format(support, host_machine.system()))
+		endif
+	elif support == 'SDL3'
+		lak_cobalt_enabled_support += support
+	else
+		error('Invalid Cobalt support "@0@"'.format(support))
+	endif
+endforeach
+
 if get_option('lak_renderer').contains('cobalt')
 	add_project_arguments(
 		'-DLAK_ENABLE_COBALT',
@@ -480,6 +521,8 @@ lak_dep = declare_dependency(
 )
 
 subdir('tools')
+
+meson.install_dependency_manifest(get_option('licensedir')/'licenses.json')
 
 if get_option('lak_enable_examples')
 	subdir('examples')

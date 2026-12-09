@@ -16,6 +16,7 @@ laktestcore = static_library(
 		'file'/'json.cpp',
 		'file'/'nbt.cpp',
 		'file'/'obj.cpp',
+		'file'/'options.cpp',
 		'file'/'pnm.cpp',
 		'file'/'tiff.cpp',
 		'file'/'wrap.cpp',

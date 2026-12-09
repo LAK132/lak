@@ -4,6 +4,9 @@ lakfile = static_library(
 		'meson'/'wrap.cpp',
 		ebnf2cpp.process('meson'/'wrap.ebnf', extra_args: [
 			'LAK_MESON_WRAP_EBNF_HPP', 'lak', 'wrap_parse']),
+		'meson'/'options.cpp',
+		ebnf2cpp.process('meson'/'options.ebnf', extra_args: [
+			'LAK_MESON_OPTIONS_EBNF_HPP', 'lak', 'options_parse']),
 		'ebpf.cpp',
 		ebnf2cpp.process('ebpf.ebnf', extra_args: [
 			'LAK_EBPF_EBNF_HPP', 'lak', 'ebpf_parse']),

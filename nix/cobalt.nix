@@ -1,12 +1,12 @@
 {
 	stdenv,
 	pkgs,
-	wrap2nix,
+	meson2nix,
 	cobalt_use_vvl,
 }:
 
 let
-	nixWraps = (import ./wraps.nix { inherit pkgs wrap2nix; });
+	nixWraps = (import ./wraps.nix { inherit pkgs meson2nix; });
 
 	cobaltCacheDir = "External/Cache";
 

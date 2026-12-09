@@ -340,16 +340,24 @@ _lakcobalt_compile_args = [
 	'-DLAK_ENABLE_COBALT',
 ]
 
-if host_machine.system() == 'windows'
+_lakcobalt_compile_args += '-DCOBALT_RENDERER_MANUAL_PLATFORM_BINDINGS'
+if lak_cobalt_enabled_support.contains('Win32')
 	_lakcobalt_compile_args += '-DCOBALT_RENDERER_WIN32_SUPPORT'
-elif host_machine.system() == 'darwin'
+endif
+if lak_cobalt_enabled_support.contains('AppKit')
 	_lakcobalt_compile_args += '-DCOBALT_RENDERER_APPKIT_SUPPORT'
-elif host_machine.system() == 'linux'
+endif
+if lak_cobalt_enabled_support.contains('Wayland')
 	_lakcobalt_compile_args += '-DCOBALT_RENDERER_WAYLAND_SUPPORT'
+endif
+if lak_cobalt_enabled_support.contains('Xlib')
 	_lakcobalt_compile_args += '-DCOBALT_RENDERER_XLIB_SUPPORT'
+endif
+if lak_cobalt_enabled_support.contains('XCB')
 	_lakcobalt_compile_args += '-DCOBALT_RENDERER_XCB_SUPPORT'
-else
-	_lakcobalt_compile_args += '-DCOBALT_RENDERER_MANUAL_PLATFORM_BINDINGS'
+endif
+if lak_cobalt_enabled_support.contains('SDL3')
+	_lakcobalt_compile_args += '-DCOBALT_RENDERER_SDL3_SUPPORT'
 endif
 
 cobalt_shader_support = cobalt_subprj.dependency('ShaderSupport')

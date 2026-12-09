@@ -12,7 +12,7 @@
 }:
 
 stdenv.mkDerivation (finalAttrs: {
-	pname = "wrap2nix";
+	pname = "meson2nix";
 	version = "v0.1.5";
 	meta.maintainers = [{
 		name = "LAK132";
@@ -20,7 +20,7 @@ stdenv.mkDerivation (finalAttrs: {
 		githubId = 1386467;
 	}];
 
-	src = ./../../.;
+	src = ./../.;
 
 	nativeBuildInputs = [
 		git
@@ -33,7 +33,7 @@ stdenv.mkDerivation (finalAttrs: {
 	];
 
 	mesonFlags = [
-		(lib.mesonOption "lak_install_targets" "wrap2nix")
+		(lib.mesonOption "lak_install_targets" "wrap2nix,options2nix")
 		(lib.mesonBool "lak_enable_tests" false)
 		(lib.mesonBool "lak_enable_examples" false)
 		(lib.mesonOption "lak_bounds_checks" "always")

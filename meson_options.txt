@@ -21,6 +21,7 @@ option('lak_install_targets',
 		'ebnf2cpp',
 		'lisk-repl',
 		'mdc2png',
+		'options2nix',
 		'wrap2nix',
 
 		# tests
@@ -39,6 +40,7 @@ option('lak_install_targets',
 		'ebnf2cpp',
 		'lisk-repl',
 		'mdc2png',
+		'options2nix',
 		'wrap2nix',
 
 		'lak_test',
@@ -140,6 +142,19 @@ option('cobalt_renderer',
 		'Direct3D12',
 		'Vulkan',
 		# 'Metal',
+	],
+	yield: true,
+)
+
+option('cobalt_support',
+	type: 'array',
+	choices: [
+		'Win32',
+		'AppKit',
+		'Wayland',
+		'Xlib',
+		'XCB',
+		'SDL3',
 	],
 	yield: true,
 )

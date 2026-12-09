@@ -1,0 +1,191 @@
+comment = ?lak::dsl::pound_line_comment?;
+ws = {?lak::dsl::whitespace?|comment};
+
+_string = ?lak::dsl::capture_simple_single_quote_str?;
+string = _string,{ws,'+',ws,<_string>}
+$[](lak::tuple<lak::u8string_view, lak::array<lak::u8string_view>> value)
+{
+	const auto &[str, strs] = value;
+	lak::u8string result = str;
+	for (const auto &s : strs) result += s;
+	return result;
+}$;
+integer = ?lak::dsl::parsed_dec_int<intmax_t>?;
+boolean = ?lak::dsl::lower_case_boolean?;
+feature =
+	"enabled" ^ ?lak::meson::options::feature::enabled? |
+	"disabled" ^ ?lak::meson::options::feature::disabled? |
+	"auto" ^ ?lak::meson::options::feature::automatic?;
+
+string_array = '[',ws,<{<string>,ws,[',',ws]}>,ws,']';
+
+option_yield = "yield",ws,':',ws,<boolean>,ws,[',',ws];
+option_description = "description",ws,':',ws,<string>,ws,[',',ws];
+
+option_deprecated_map = "deprecated",ws,':',ws,'{',ws,<
+	{<string>,ws,':',ws,<string>,ws,[',',ws]}
+>,ws,'}',ws,[',',ws]
+$[](const lak::array<lak::tuple<lak::u8string, lak::u8string>> &value)
+{
+	lak::array<lak::pair<lak::u8string, lak::u8string>> result;
+	for (const auto &[k,v] : value)
+		result.emplace_back(k, v);
+	return lak::meson::options::deprecation(lak::move(result));
+}$;
+
+option_deprecated_string = "deprecated",ws,':',ws,<string>,ws,[',',ws]
+$[](const lak::u8string &value)
+{ return lak::meson::options::deprecation(value); }$;
+
+option_deprecated_array = "deprecated",ws,':',ws,<string_array>,ws,[',',ws]
+$[](const lak::array<lak::u8string> &value)
+{ return lak::meson::options::deprecation(value); }$;
+
+option_deprecated_bool = "deprecated",ws,':',ws,<boolean>,ws,[',',ws]
+$[](bool value) { return lak::meson::options::deprecation(value); }$;
+
+option_deprecated =
+	option_deprecated_map |
+	option_deprecated_string |
+	option_deprecated_array |
+	option_deprecated_bool;
+
+array_option = "option",ws,'(',ws,<string>,ws,',',ws,<
+	("type",ws,':',ws,"'array'",ws,[',',ws]) +
+	<["choices",ws,':',ws,<string_array>,ws,[',',ws]]> +
+	<["value",ws,':',ws,<string_array>,ws,[',',ws]]> +
+	<[option_yield]> +
+	<[option_description]> +
+	<[option_deprecated]>
+>,ws,')'
+$[](const lak::tuple<lak::u8string, lak::tuple<lak::optional<lak::array<lak::u8string>>, lak::optional<lak::array<lak::u8string>>, lak::optional<bool>, lak::optional<lak::u8string>, lak::optional<lak::meson::options::deprecation>>> &v)
+{
+	const auto &[name, opts] = v;
+	const auto &[choices, value, yield, description, deprecated] = opts;
+	lak::meson::options::array_option result;
+	result.name = name;
+	result.yield = yield;
+	result.choices = choices;
+	result.value = value;
+	if (description) result.description = *description;
+	if (deprecated) result.deprecated = *deprecated;
+	return result;
+}$;
+
+boolean_option = "option",ws,'(',ws,<string>,ws,',',ws,<
+	("type",ws,':',ws,"'boolean'",ws,[',',ws]) +
+	<["value",ws,':',ws,<boolean>,ws,[',',ws]]> +
+	<[option_yield]> +
+	<[option_description]> +
+	<[option_deprecated]>
+>,ws,')'
+$[](const lak::tuple<
+	lak::u8string, lak::tuple<lak::optional<bool>, lak::optional<bool>, lak::optional<lak::u8string>, lak::optional<lak::meson::options::deprecation>>> &v)
+{
+	const auto &[name, opts] = v;
+	const auto &[value, yield, description, deprecated] = opts;
+	lak::meson::options::boolean_option result;
+	result.name = name;
+	result.yield = yield;
+	result.value = value;
+	if (description) result.description = *description;
+	if (deprecated) result.deprecated = *deprecated;
+	return result;
+}$;
+
+combo_option = "option",ws,'(',ws,<string>,ws,',',ws,<
+	("type",ws,':',ws,"'combo'",ws,[',',ws]) +
+	<("choices",ws,':',ws,<string_array>,ws,[',',ws])> +
+	<["value",ws,':',ws,<string>,ws,[',',ws]]> +
+	<[option_yield]> +
+	<[option_description]> +
+	<[option_deprecated]>
+>,ws,')'
+$[](const lak::tuple<lak::u8string, lak::tuple<lak::array<lak::u8string>, lak::optional<lak::u8string>,lak::optional<bool>, lak::optional<lak::u8string>, lak::optional<lak::meson::options::deprecation>>> &v)
+{
+	const auto &[name, opts] = v;
+	const auto &[choices, value, yield, description, deprecated] = opts;
+	lak::meson::options::combo_option result;
+	result.name = name;
+	result.yield = yield;
+	result.choices = choices;
+	result.value = value;
+	if (description) result.description = *description;
+	if (deprecated) result.deprecated = *deprecated;
+	return result;
+}$;
+
+string_option = "option",ws,'(',ws,<string>,ws,',',ws,<
+	("type",ws,':',ws,"'string'",ws,[',',ws]) +
+	<["value",ws,':',ws,<string>,ws,[',',ws]]> +
+	<[option_yield]> +
+	<[option_description]> +
+	<[option_deprecated]>
+>,ws,')'
+$[](const lak::tuple<lak::u8string, lak::tuple<lak::optional<lak::u8string>, lak::optional<bool>, lak::optional<lak::u8string>, lak::optional<lak::meson::options::deprecation>>> &v)
+{
+	const auto &[name, opts] = v;
+	const auto &[value, yield, description, deprecated] = opts;
+	lak::meson::options::string_option result;
+	result.name = name;
+	result.yield = yield;
+	result.value = value;
+	if (description) result.description = *description;
+	if (deprecated) result.deprecated = *deprecated;
+	return result;
+}$;
+
+integer_option = "option",ws,'(',ws,<string>,ws,',',ws,<
+	("type",ws,':',ws,"'integer'",ws,[',',ws]) +
+	<("value",ws,':',ws,<integer>,ws,[',',ws])> +
+	<["min",ws,':',ws,<integer>,ws,[',',ws]]> +
+	<["max",ws,':',ws,<integer>,ws,[',',ws]]> +
+	<[option_yield]> +
+	<[option_description]> +
+	<[option_deprecated]>
+>,ws,')'
+$[](const lak::tuple<lak::u8string, lak::tuple<intmax_t, lak::optional<intmax_t>, lak::optional<intmax_t>, lak::optional<bool>, lak::optional<lak::u8string>, lak::optional<lak::meson::options::deprecation>>> &v)
+{
+	const auto &[name, opts] = v;
+	const auto &[value, min, max, yield, description, deprecated] = opts;
+	lak::meson::options::integer_option result;
+	result.name = name;
+	result.yield = yield;
+	result.value = value;
+	result.min = min;
+	result.max = max;
+	if (description) result.description = *description;
+	if (deprecated) result.deprecated = *deprecated;
+	return result;
+}$;
+
+feature_option = "option",ws,'(',ws,<string>,ws,',',ws,<
+	("type",ws,':',ws,"'feature'",ws,[',',ws]) +
+	<["value",ws,':',ws,<feature>,ws,[',',ws]]> +
+	<[option_yield]> +
+	<[option_description]> +
+	<[option_deprecated]>
+>,ws,')'
+$[](const lak::tuple<lak::u8string, lak::tuple<lak::optional<lak::meson::options::feature>, lak::optional<bool>, lak::optional<lak::u8string>, lak::optional<lak::meson::options::deprecation>>> &v)
+{
+	const auto &[name, opts] = v;
+	const auto &[value, yield, description, deprecated] = opts;
+	lak::meson::options::feature_option result;
+	result.name = name;
+	result.yield = yield;
+	result.value = value;
+	if (description) result.description = *description;
+	if (deprecated) result.deprecated = *deprecated;
+	return result;
+}$;
+
+option = ws,<
+	array_option |
+	boolean_option |
+	combo_option |
+	string_option |
+	integer_option |
+	feature_option
+>,ws;
+
+options = <{option}>,ws,?lak::dsl::eof?;
