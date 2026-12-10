@@ -41,14 +41,14 @@ namespace lak
 	private:
 		template<size_t... I>
 		constexpr bit_field(lak::span<const UINT, sizeof...(SIZE)> init,
-		                    std::index_sequence<I...>)
+		                    lak::index_sequence<I...>)
 		{
 			((set<I>(init[I])), ...);
 		}
 
 	public:
 		constexpr bit_field(lak::span<const UINT, sizeof...(SIZE)> init)
-		: bit_field(init, std::make_index_sequence<sizeof...(SIZE)>{})
+		: bit_field(init, lak::make_index_sequence<sizeof...(SIZE)>{})
 		{
 		}
 

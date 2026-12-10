@@ -12,6 +12,10 @@
 #include <stddef.h>
 #include <system_error>
 
+#ifdef __MINGW32__
+using std::nullptr_t;
+#endif
+
 template<typename T, typename CHAR>
 requires requires(const T obj) {
 	{

@@ -48,6 +48,13 @@ lak::unique_ptr<T>::unique_ptr::~unique_ptr()
 }
 
 template<typename T>
+template<typename... ARGS>
+void lak::unique_ptr<T>::emplace(ARGS &&...args)
+{
+	*this = make(lak::forward<ARGS>(args)...);
+}
+
+template<typename T>
 void lak::unique_ptr<T>::reset()
 {
 	if (_value) _deleter(_value);
@@ -98,6 +105,13 @@ template<typename T>
 lak::unique_ptr<T[]>::unique_ptr::~unique_ptr()
 {
 	reset();
+}
+
+template<typename T>
+template<typename... ARGS>
+void lak::unique_ptr<T[]>::emplace(size_t count, ARGS &&...args)
+{
+	*this = make(count, lak::forward<ARGS>(args)...);
 }
 
 template<typename T>

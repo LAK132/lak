@@ -21,7 +21,7 @@ lakopengl = static_library(
 	],
 	dependencies: [
 		lakcore_dep,
-		dependency('threads'),
+		host_threads_dep,
 	],
 )
 

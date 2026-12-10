@@ -17,14 +17,7 @@ namespace lak
 
 	struct debugger_t
 	{
-#ifndef LAK_DEBUG_STREAM_CHAR
-#	if defined(LAK_OS_APPLE) || defined(LAK_OS_EMSCRIPTEN)
-#		define LAK_DEBUG_STREAM_CHAR char
-#	else
-#		define LAK_DEBUG_STREAM_CHAR char8_t
-#	endif
-#endif
-		std::basic_stringstream<LAK_DEBUG_STREAM_CHAR> stream;
+		std::stringstream stream;
 
 		void std_out(const lak::u8string &line_info, const lak::astring &str);
 		void std_out(const lak::u8string &line_info, const lak::wstring &str);
@@ -44,7 +37,9 @@ namespace lak
 
 		void clear();
 
-		lak::string<LAK_DEBUG_STREAM_CHAR> str();
+		lak::astring str();
+		lak::wstring wstr();
+		lak::u8string u8str();
 
 		[[noreturn]] void abort();
 

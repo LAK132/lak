@@ -5,8 +5,13 @@
 // https://web.archive.org/web/20200422000946/https://sourceforge.net/p/predef/wiki/OperatingSystems/
 
 #if defined(_WIN32) || defined(_WIN64) || defined(__WIN32__) ||               \
-  defined(__WIN64__) || defined(__TOS_WIN__) || defined(__WINDOWS__)
+  defined(__WIN64__) || defined(__TOS_WIN__) || defined(__WINDOWS__) ||       \
+  defined(__MINGW32__)
 #	define LAK_OS_WINDOWS
+#endif
+
+#ifdef __MINGW32__
+#	define LAK_OS_MINGW
 #endif
 
 #if defined(__APPLE__) || defined(__MACH__)

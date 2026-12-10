@@ -92,6 +92,7 @@ namespace lak
 		static constexpr bool value = true;                                       \
 	};
 	LAK_FOREACH_CHAR(LAK_IS_CHARACTER_MACRO)
+#undef LAK_IS_CHARACTER_MACRO
 
 	template<typename T>
 	inline constexpr bool is_character_type_v = lak::is_character_type<T>::value;

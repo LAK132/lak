@@ -1,0 +1,27 @@
+From b175e98146db9c6c2fc3656817e9d470c9190b2b Mon Sep 17 00:00:00 2001
+From: LAK132 <lakridesagain@gmail.com>
+Date: Thu, 10 Dec 2026 04:17:29 +1030
+Subject: [PATCH] Don't build documentation
+
+---
+ CMakeLists.txt | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 174550d..51cc882 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -100,8 +100,8 @@ include(VersionGeneration)
+ # Add SDK documentation generation targets
+ set(DOCS_SOURCE_ROOT "${PROJECT_SOURCE_DIR}/Documentation")
+ set(DOCS_OUTPUT_ROOT "${COBALT_SDK_ROOT}/Documentation")
+-include(DocToolchain)
+-cobalt_setup_doc_toolchain(DOC_PYTHON DOC_XSLTPROC)
++# include(DocToolchain)
++# cobalt_setup_doc_toolchain(DOC_PYTHON DOC_XSLTPROC)
+ if(DEFINED DOC_PYTHON AND DEFINED DOC_XSLTPROC)
+     add_custom_target(documentation
+         COMMAND "${DOC_PYTHON}" -u
+-- 
+2.56.1
+

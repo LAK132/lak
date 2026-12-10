@@ -50,7 +50,7 @@ namespace lak
 		lak::error_code_result<R> invoke_null_err(R(__stdcall *f)(T...),
 		                                          ARGS &&...args)
 		{
-			if (R result = f(lak::forward<ARGS>(args)...); result != NULL)
+			if (R result = f(lak::forward<ARGS>(args)...); result != 0)
 				return lak::ok_t{result};
 			else
 				return lak::err_t{lak::winapi::last_win32_error()};

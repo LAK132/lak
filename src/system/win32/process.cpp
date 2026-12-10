@@ -1,21 +1,152 @@
 #include "lak/system/process.hpp"
 #include "lak/memmanip.hpp"
 #include "lak/span_manip.hpp"
+#include "lak/system/compiler.hpp"
 #include "lak/system/win32/wrapper.hpp"
 
-#include <fstream>
 #include <io.h>
+#include <istream>
+#include <ostream>
+#include <streambuf>
+
+struct in_pipe_streambuf : public std::streambuf
+{
+private:
+	HANDLE _handle = NULL;
+	lak::array<char, 4096> _buf;
+
+public:
+	in_pipe_streambuf(HANDLE h) : _handle(h) {}
+	in_pipe_streambuf(const in_pipe_streambuf &)            = delete;
+	in_pipe_streambuf &operator=(const in_pipe_streambuf &) = delete;
+	~in_pipe_streambuf() override { close(); }
+
+	static lak::unique_ptr<in_pipe_streambuf> make(HANDLE &h)
+	{
+		if (!::SetHandleInformation(h, HANDLE_FLAG_INHERIT, 0)) return {};
+		auto result = lak::unique_ptr<in_pipe_streambuf>::make(h);
+		if (result) h = NULL;
+		return result;
+	}
+
+	void close()
+	{
+		if (_handle != NULL)
+		{
+			::CloseHandle(_handle);
+			_handle = NULL;
+		}
+		std::streambuf::setg(nullptr, nullptr, nullptr);
+	}
+
+protected:
+	std::streambuf::int_type underflow() override
+	{
+		if (_handle == NULL) return std::streambuf::traits_type::eof();
+		if (std::streambuf::gptr() < std::streambuf::egptr())
+			return std::streambuf::traits_type::to_int_type(*std::streambuf::gptr());
+
+		DWORD got = 0;
+		if (!::ReadFile(_handle,
+		                _buf.data(),
+		                static_cast<DWORD>(_buf.size()),
+		                &got,
+		                nullptr) ||
+		    got == 0)
+			return std::streambuf::traits_type::eof();
+
+		std::streambuf::setg(_buf.data(), _buf.data(), _buf.data() + got);
+		return std::streambuf::traits_type::to_int_type(*std::streambuf::gptr());
+	}
+};
+
+struct out_pipe_streambuf : public std::streambuf
+{
+private:
+	HANDLE _handle = NULL;
+	lak::array<char, 4096> _buf;
+
+public:
+	out_pipe_streambuf(HANDLE h) : _handle(h)
+	{
+		std::streambuf::setp(_buf.data(), _buf.data() + _buf.size());
+	}
+	out_pipe_streambuf(const out_pipe_streambuf &)            = delete;
+	out_pipe_streambuf &operator=(const out_pipe_streambuf &) = delete;
+	~out_pipe_streambuf() override { close(); }
+
+	static lak::unique_ptr<out_pipe_streambuf> make(HANDLE &h)
+	{
+		if (!::SetHandleInformation(h, HANDLE_FLAG_INHERIT, 0)) return {};
+		auto result = lak::unique_ptr<out_pipe_streambuf>::make(h);
+		if (result) h = NULL;
+		return result;
+	}
+
+	void close()
+	{
+		sync();
+		if (_handle != NULL)
+		{
+			::CloseHandle(_handle);
+			_handle = NULL;
+		}
+		std::streambuf::setp(nullptr, nullptr);
+	}
+
+protected:
+	std::streambuf::int_type overflow(std::streambuf::int_type ch) override
+	{
+		if (_handle == NULL) return std::streambuf::traits_type::eof();
+		if (sync() != 0) return std::streambuf::traits_type::eof();
+		if (!std::streambuf::traits_type::eq_int_type(
+		      ch, std::streambuf::traits_type::eof()))
+		{
+			*std::streambuf::pptr() = std::streambuf::traits_type::to_char_type(ch);
+			std::streambuf::pbump(1);
+		}
+		return std::streambuf::traits_type::not_eof(ch);
+	}
+
+	int sync() override
+	{
+		if (_handle == NULL) return 0;
+		const char *p = std::streambuf::pbase();
+		for (auto remaining = static_cast<DWORD>(std::streambuf::pptr() -
+		                                         std::streambuf::pbase());
+		     remaining > 0;)
+		{
+			DWORD written = 0;
+			if (!::WriteFile(_handle, p, remaining, &written, nullptr) ||
+			    written == 0)
+				return -1;
+			p += written;
+			remaining -= written;
+		}
+		std::streambuf::setp(_buf.data(), _buf.data() + _buf.size());
+		return 0;
+	}
+};
 
 struct lak::process_impl
 {
 	PROCESS_INFORMATION process_info;
 
-	std::ofstream std_in_strm;
-	std::ifstream std_out_strm;
-	std::ifstream std_err_strm;
+	lak::unique_ptr<in_pipe_streambuf> std_in_buf;
+	lak::unique_ptr<out_pipe_streambuf> std_out_buf;
+	lak::unique_ptr<out_pipe_streambuf> std_err_buf;
+	std::ostream std_in_strm{nullptr};
+	std::istream std_out_strm{nullptr};
+	std::istream std_err_strm{nullptr};
 
 	~process_impl()
 	{
+		std_in_strm.flush().rdbuf(nullptr);
+		std_out_strm.rdbuf(nullptr);
+		std_err_strm.rdbuf(nullptr);
+		std_in_buf.reset();
+		std_out_buf.reset();
+		std_err_buf.reset();
 		if (process_info.hProcess != NULL) ::CloseHandle(process_info.hProcess);
 		if (process_info.hThread != NULL) ::CloseHandle(process_info.hThread);
 	}
@@ -44,8 +175,8 @@ lak::result<lak::process> lak::process::make(
 
 		~proc_pipe()
 		{
-			if (read != NULL) ::CloseHandle(read);
-			if (write != NULL) ::CloseHandle(write);
+			if (read != NULL && read != INVALID_HANDLE_VALUE) ::CloseHandle(read);
+			if (write != NULL && write != INVALID_HANDLE_VALUE) ::CloseHandle(write);
 		}
 	};
 
@@ -67,6 +198,9 @@ lak::result<lak::process> lak::process::make(
 			ERROR(lak::winapi::error_code_to_wstring(::GetLastError()));
 			return lak::err_t{};
 		}
+		if (pipe.read == NULL || pipe.read == INVALID_HANDLE_VALUE ||
+		    pipe.write == NULL || pipe.write == INVALID_HANDLE_VALUE)
+			return lak::err_t{};
 		return lak::ok_t{};
 	};
 
@@ -74,25 +208,16 @@ lak::result<lak::process> lak::process::make(
 	RES_TRY(make_pipe(std_out));
 	RES_TRY(make_pipe(std_err));
 
-	auto open_pipe = [&](HANDLE &handle, const char *mode) -> lak::result<FILE *>
-	{
-		if (!::SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0))
-			return lak::err_t{};
-		int fd = _open_osfhandle(reinterpret_cast<intptr_t>(handle), 0);
-		if (fd == -1) return lak::err_t{};
-		handle     = NULL;
-		FILE *file = _fdopen(fd, mode);
-		if (file == nullptr) return lak::err_t{};
-		return lak::ok_t{file};
-	};
+	impl->std_in_buf = in_pipe_streambuf::make(std_in.write);
+	if (!impl->std_in_buf) return lak::err_t{};
+	impl->std_out_buf = out_pipe_streambuf::make(std_out.read);
+	if (!impl->std_out_buf) return lak::err_t{};
+	impl->std_err_buf = out_pipe_streambuf::make(std_err.read);
+	if (!impl->std_err_buf) return lak::err_t{};
 
-	RES_TRY_ASSIGN(FILE *f_std_in =, open_pipe(std_in.write, "w"));
-	RES_TRY_ASSIGN(FILE *f_std_out =, open_pipe(std_out.read, "r"));
-	RES_TRY_ASSIGN(FILE *f_std_err =, open_pipe(std_err.read, "r"));
-
-	impl->std_in_strm  = std::ofstream(f_std_in);
-	impl->std_out_strm = std::ifstream(f_std_out);
-	impl->std_err_strm = std::ifstream(f_std_err);
+	impl->std_in_strm.rdbuf(impl->std_in_buf.get());
+	impl->std_out_strm.rdbuf(impl->std_out_buf.get());
+	impl->std_err_strm.rdbuf(impl->std_err_buf.get());
 
 	STARTUPINFO startup_info;
 	lak::bzero(&startup_info);
@@ -176,17 +301,32 @@ std::istream *lak::process::std_err() const
 void lak::process::close_std_in()
 {
 	if (!_impl) return;
+#ifdef LAK_COMPILER_GNUC
+	_impl->std_in_strm.flush().rdbuf(nullptr);
+	_impl->std_in_buf.reset();
+#else
 	_impl->std_in_strm.close();
+#endif
 }
 
 void lak::process::close_std_out()
 {
 	if (!_impl) return;
+#ifdef LAK_COMPILER_GNUC
+	_impl->std_out_strm.rdbuf(nullptr);
+	_impl->std_out_buf.reset();
+#else
 	_impl->std_out_strm.close();
+#endif
 }
 
 void lak::process::close_std_err()
 {
 	if (!_impl) return;
+#ifdef LAK_COMPILER_GNUC
+	_impl->std_err_strm.rdbuf(nullptr);
+	_impl->std_err_buf.reset();
+#else
 	_impl->std_err_strm.close();
+#endif
 }

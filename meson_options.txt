@@ -48,6 +48,13 @@ option('lak_install_targets',
 	yield: true,
 )
 
+# 'path:to:save:path/to/file'
+option('toolchain_license_files',
+	type: 'array',
+	value: [],
+	yield: true,
+)
+
 # testing options
 
 option('lak_enable_tests',

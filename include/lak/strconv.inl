@@ -26,6 +26,18 @@ inline lak::astring lak::to_astring(const lak::string<FROM> &str)
 }
 
 template<typename FROM>
+inline lak::astring lak::to_utf8_astring(const lak::string<FROM> &str)
+{
+	lak::astring dst;
+	if constexpr (lak::is_same_v<char, FROM>)
+		dst += str;
+	else
+		for (const auto &[c, len] : lak::codepoint_range(str))
+			lak::append_codepoint_utf8(dst, c);
+	return dst;
+}
+
+template<typename FROM>
 inline lak::wstring lak::to_wstring(const lak::string<FROM> &str)
 {
 	return lak::strconv<wchar_t>(str);
@@ -74,6 +86,18 @@ inline lak::astring lak::to_astring(lak::string_view<FROM> str)
 }
 
 template<typename FROM>
+inline lak::astring lak::to_utf8_astring(lak::string_view<FROM> str)
+{
+	lak::astring dst;
+	if constexpr (lak::is_same_v<char, FROM>)
+		dst += str;
+	else
+		for (const auto &[c, len] : lak::codepoint_range(str))
+			lak::append_codepoint_utf8(dst, c);
+	return dst;
+}
+
+template<typename FROM>
 inline lak::wstring lak::to_wstring(lak::string_view<FROM> str)
 {
 	return lak::strconv<wchar_t>(str);
@@ -101,6 +125,13 @@ template<typename FROM>
 inline lak::astring lak::to_astring(const FROM *str, size_t max_length)
 {
 	return lak::strconv<char>(
+	  lak::string_view<FROM>::from_c_str(str, max_length));
+}
+
+template<typename FROM>
+inline lak::astring lak::to_utf8_astring(const FROM *str, size_t max_length)
+{
+	return lak::to_utf8_astring(
 	  lak::string_view<FROM>::from_c_str(str, max_length));
 }
 

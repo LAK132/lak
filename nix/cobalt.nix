@@ -168,7 +168,11 @@ let
 			owner = "Microsoft";
 			repo = "DirectX-Graphics-Samples";
 			rev = "1704d8883ea74a73d332516bb6d990a134abaebd";
-			hash = "sha256-b6isfN3PjzW/K3A5/HGS7FSn6cj0MsYpST+KNSxpsXM=";
+			hash = "sha256-BTBjkBgaop3uExN0YlythyU95v1Uic7IJEk/aYszAVI=";
+			nativeBuildInputs = [ pkgs.dos2unix ];
+			postFetch = ''
+				dos2unix "$out/Libraries/D3DX12Residency/d3dx12Residency.h"
+			'';
 		} [
 			"${cobaltWrap.src}/External/Direct3D12Libraries/D3DX12Residency.patch"
 		])
@@ -176,13 +180,13 @@ let
 			owner = "Microsoft";
 			repo = "DirectX-Headers";
 			rev = "v1.606.3-r1";
-			hash = "sha256-b6isfN3PjzW/K3A5/HGS7FSn6cj0MsYpST+KNSxpsXM=";
+			hash = "sha256-Mcr7idQQ1/WFMK7jQpJmJAWSqNhsV+i3uuoBuPfZtGM=";
 		})
 		(cobaltDepFromGitHub "D3D12MemoryAllocator" {
 			owner = "GPUOpen-LibrariesAndSDKs";
 			repo = "D3D12MemoryAllocator";
 			rev = "eace86c42911c8812841043d8f34c7574acee7da";
-			hash = "sha256-b6isfN3PjzW/K3A5/HGS7FSn6cj0MsYpST+KNSxpsXM=";
+			hash = "sha256-jQBzUyIz5S+MK5C9rN9jusnJ7MwxBVtf/oUon3PvbEw=";
 		})
 		(cobaltDepZip "DirectXShaderCompilerOfficial" {
 			url = "https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.9.2602/dxc_2026_02_20.zip";

@@ -17,10 +17,14 @@
 
 #include <windows.h>
 
-#include <CommCtrl.h>
 #include <comdef.h>
+#include <commctrl.h>
 #include <commdlg.h>
-#include <shobjidl_core.h>
+#ifdef __MINGW32__
+#	include <shobjidl.h>
+#else
+#	include <shobjidl_core.h>
+#endif
 #include <windef.h>
 #include <windowsx.h>
 #include <wingdi.h>

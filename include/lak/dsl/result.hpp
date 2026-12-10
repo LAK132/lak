@@ -71,6 +71,10 @@ namespace lak
 	struct is_copy_constructible<lak::dsl::err::parse> : lak::true_type
 	{
 	};
+	template<>
+	struct is_default_constructible<lak::dsl::err::parse> : lak::true_type
+	{
+	};
 	extern template struct array<lak::dsl::err::parse, lak::dynamic_extent>;
 
 	namespace dsl

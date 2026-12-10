@@ -27,6 +27,9 @@ namespace lak
 		unique_ptr &operator=(unique_ptr &&other);
 		~unique_ptr();
 
+		template<typename... ARGS>
+		void emplace(ARGS &&...value);
+
 		void reset();
 
 		explicit inline operator bool() const { return _value != nullptr; }
@@ -61,6 +64,9 @@ namespace lak
 		unique_ptr(unique_ptr &&other);
 		unique_ptr &operator=(unique_ptr &&other);
 		~unique_ptr();
+
+		template<typename... ARGS>
+		void emplace(size_t count, ARGS &&...value);
 
 		void reset();
 

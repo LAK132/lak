@@ -1,8 +1,6 @@
 // begin weird include ordering
 #ifdef LAK_ENABLE_OPENGL
 #	include "lak/system/opengl/gl3w.hpp"
-
-#	include <GL/GL.h>
 #endif
 
 #include "lak/system/win32/windows.hpp"

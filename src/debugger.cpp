@@ -22,10 +22,8 @@ void lak::debugger_t::std_out(const lak::u8string &line_info,
                               const lak::astring &str)
 {
 	std::lock_guard lock{mutex};
-	const auto indent = scoped_indenter::u8str();
-	stream << lak::strconv<LAK_DEBUG_STREAM_CHAR>(indent)
-	       << lak::strconv<LAK_DEBUG_STREAM_CHAR>(line_info)
-	       << lak::strconv<LAK_DEBUG_STREAM_CHAR>(str);
+	const auto indent = scoped_indenter::str();
+	stream << indent << lak::to_utf8_astring(line_info) << str;
 	if (live_output_enabled && !live_errors_only)
 	{
 		std::cout << indent;
@@ -41,10 +39,9 @@ void lak::debugger_t::std_out(const lak::u8string &line_info,
                               const lak::wstring &str)
 {
 	std::lock_guard lock{mutex};
-	const auto indent = scoped_indenter::u8str();
-	stream << lak::strconv<LAK_DEBUG_STREAM_CHAR>(indent)
-	       << lak::strconv<LAK_DEBUG_STREAM_CHAR>(line_info)
-	       << lak::strconv<LAK_DEBUG_STREAM_CHAR>(str);
+	const auto indent = scoped_indenter::str();
+	stream << indent << lak::to_utf8_astring(line_info)
+	       << lak::to_utf8_astring(str);
 	if (live_output_enabled && !live_errors_only)
 	{
 		std::wcout << indent;
@@ -60,10 +57,9 @@ void lak::debugger_t::std_out(const lak::u8string &line_info,
                               const lak::u8string &str)
 {
 	std::lock_guard lock{mutex};
-	const auto indent = scoped_indenter::u8str();
-	stream << lak::strconv<LAK_DEBUG_STREAM_CHAR>(indent)
-	       << lak::strconv<LAK_DEBUG_STREAM_CHAR>(line_info)
-	       << lak::strconv<LAK_DEBUG_STREAM_CHAR>(str);
+	const auto indent = scoped_indenter::str();
+	stream << indent << lak::to_utf8_astring(line_info)
+	       << lak::to_utf8_astring(str);
 	if (live_output_enabled && !live_errors_only)
 	{
 		std::wcout << indent;
@@ -79,10 +75,8 @@ void lak::debugger_t::std_err(const lak::u8string &line_info,
                               const lak::astring &str)
 {
 	std::lock_guard lock{mutex};
-	const auto indent = scoped_indenter::u8str();
-	stream << lak::strconv<LAK_DEBUG_STREAM_CHAR>(indent)
-	       << lak::strconv<LAK_DEBUG_STREAM_CHAR>(line_info)
-	       << lak::strconv<LAK_DEBUG_STREAM_CHAR>(str);
+	const auto indent = scoped_indenter::str();
+	stream << indent << lak::to_utf8_astring(line_info) << str;
 	if (live_output_enabled)
 	{
 		std::cerr << indent;
@@ -98,10 +92,9 @@ void lak::debugger_t::std_err(const lak::u8string &line_info,
                               const lak::wstring &str)
 {
 	std::lock_guard lock{mutex};
-	const auto indent = scoped_indenter::u8str();
-	stream << lak::strconv<LAK_DEBUG_STREAM_CHAR>(indent)
-	       << lak::strconv<LAK_DEBUG_STREAM_CHAR>(line_info)
-	       << lak::strconv<LAK_DEBUG_STREAM_CHAR>(str);
+	const auto indent = scoped_indenter::str();
+	stream << indent << lak::to_utf8_astring(line_info)
+	       << lak::to_utf8_astring(str);
 	if (live_output_enabled)
 	{
 		std::wcerr << indent;
@@ -117,10 +110,9 @@ void lak::debugger_t::std_err(const lak::u8string &line_info,
                               const lak::u8string &str)
 {
 	std::lock_guard lock{mutex};
-	const auto indent = scoped_indenter::u8str();
-	stream << lak::strconv<LAK_DEBUG_STREAM_CHAR>(indent)
-	       << lak::strconv<LAK_DEBUG_STREAM_CHAR>(line_info)
-	       << lak::strconv<LAK_DEBUG_STREAM_CHAR>(str);
+	const auto indent = scoped_indenter::str();
+	stream << indent << lak::to_utf8_astring(line_info)
+	       << lak::to_utf8_astring(str);
 	if (live_output_enabled)
 	{
 		std::wcerr << indent;
@@ -135,7 +127,7 @@ void lak::debugger_t::std_err(const lak::u8string &line_info,
 void lak::debugger_t::std_out_cont(const lak::astring &str)
 {
 	std::lock_guard lock{mutex};
-	stream << lak::strconv<LAK_DEBUG_STREAM_CHAR>(str);
+	stream << str;
 	if (live_output_enabled && !live_errors_only)
 	{
 		std::cout << str << std::flush;
@@ -145,7 +137,7 @@ void lak::debugger_t::std_out_cont(const lak::astring &str)
 void lak::debugger_t::std_out_cont(const lak::wstring &str)
 {
 	std::lock_guard lock{mutex};
-	stream << lak::strconv<LAK_DEBUG_STREAM_CHAR>(str);
+	stream << lak::to_utf8_astring(str);
 	if (live_output_enabled && !live_errors_only)
 	{
 		std::wcout << str << std::flush;
@@ -155,7 +147,7 @@ void lak::debugger_t::std_out_cont(const lak::wstring &str)
 void lak::debugger_t::std_out_cont(const lak::u8string &str)
 {
 	std::lock_guard lock{mutex};
-	stream << lak::strconv<LAK_DEBUG_STREAM_CHAR>(str);
+	stream << lak::to_utf8_astring(str);
 	if (live_output_enabled && !live_errors_only)
 	{
 		std::wcout << lak::to_wstring(str) << std::flush;
@@ -165,7 +157,7 @@ void lak::debugger_t::std_out_cont(const lak::u8string &str)
 void lak::debugger_t::std_err_cont(const lak::astring &str)
 {
 	std::lock_guard lock{mutex};
-	stream << lak::strconv<LAK_DEBUG_STREAM_CHAR>(str);
+	stream << str;
 	if (live_output_enabled)
 	{
 		std::cerr << str << std::flush;
@@ -175,7 +167,7 @@ void lak::debugger_t::std_err_cont(const lak::astring &str)
 void lak::debugger_t::std_err_cont(const lak::wstring &str)
 {
 	std::lock_guard lock{mutex};
-	stream << lak::strconv<LAK_DEBUG_STREAM_CHAR>(str);
+	stream << lak::to_utf8_astring(str);
 	if (live_output_enabled)
 	{
 		std::wcerr << str << std::flush;
@@ -185,7 +177,7 @@ void lak::debugger_t::std_err_cont(const lak::wstring &str)
 void lak::debugger_t::std_err_cont(const lak::u8string &str)
 {
 	std::lock_guard lock{mutex};
-	stream << lak::strconv<LAK_DEBUG_STREAM_CHAR>(str);
+	stream << lak::to_utf8_astring(str);
 	if (live_output_enabled)
 	{
 		std::wcerr << str << std::flush;
@@ -195,13 +187,25 @@ void lak::debugger_t::std_err_cont(const lak::u8string &str)
 void lak::debugger_t::clear()
 {
 	std::lock_guard lock{mutex};
-	stream.str(lak::string<LAK_DEBUG_STREAM_CHAR>());
+	stream.str(lak::string<char>());
 }
 
-lak::string<LAK_DEBUG_STREAM_CHAR> lak::debugger_t::str()
+lak::astring lak::debugger_t::str()
 {
 	std::lock_guard lock{mutex};
 	return stream.str();
+}
+
+lak::wstring lak::debugger_t::wstr()
+{
+	auto s = str();
+	return lak::to_wstring(lak::as_u8string(lak::string_view(s)));
+}
+
+lak::u8string lak::debugger_t::u8str()
+{
+	auto s = str();
+	return lak::as_u8string(lak::string_view(s)).to_string();
 }
 
 void lak::debugger_t::abort()

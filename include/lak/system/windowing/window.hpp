@@ -172,6 +172,19 @@ namespace lak
 
 	struct window_handle;
 
+	template<>
+	struct is_move_constructible<lak::window_handle> : lak::true_type
+	{
+	};
+	template<>
+	struct is_copy_constructible<lak::window_handle> : lak::false_type
+	{
+	};
+	template<>
+	struct is_default_constructible<lak::window_handle> : lak::true_type
+	{
+	};
+
 	extern template struct lak::uninit_array<lak::window_handle>;
 	extern template struct lak::uninit_railcar<lak::window_handle>;
 	extern template struct lak::array<lak::window_handle, lak::dynamic_extent>;

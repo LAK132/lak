@@ -2,13 +2,6 @@
 	pkgs,
 	stdenv,
 	lib,
-	git,
-	meson,
-	ninja,
-	gcc,
-	cmake,
-	pkg-config,
-	python3,
 }:
 
 let
@@ -23,7 +16,7 @@ let
 
 		src = ./../.;
 
-		nativeBuildInputs = [
+		nativeBuildInputs = with pkgs.buildPackages; [
 			git
 			meson
 			ninja
@@ -64,6 +57,9 @@ let
 		cp -r "${parent}/subprojects/packagefiles/${wrap.patch_directory}/." "$out/"
 	'' else "";
 	fetchGitWrap = parent: name: wrap-git:
+		assert lib.assertMsg (wrap-git?url) "${name}.wrap is missing url";
+		assert lib.assertMsg (wrap-git?revision) "${name}.wrap is missing revision";
+		assert lib.assertMsg (wrap-git?nix-hash) "${name}.wrap is missing nix-hash";
 		applyWrapDiffs parent name wrap-git (pkgs.fetchgit {
 			url = wrap-git.url;
 			rev = wrap-git.revision;
@@ -72,6 +68,8 @@ let
 			postFetch = applyWrapPatches parent wrap-git;
 		});
 	fetchFileWrap = parent: name: wrap-file:
+		assert lib.assertMsg (wrap-file?source_url) "${name}.wrap is missing source_url";
+		assert lib.assertMsg (wrap-file?nix-hash) "${name}.wrap is missing nix-hash";
 		applyWrapDiffs parent name wrap-file (pkgs.fetchzip {
 			name = name;
 			url = wrap-file.source_url;

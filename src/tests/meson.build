@@ -1,5 +1,5 @@
 laktest_sources = []
-laktest_dependencies = [lakcore_dep, dependency('threads')]
+laktest_dependencies = [lakcore_dep, host_threads_dep]
 
 subdir('dsl')
 

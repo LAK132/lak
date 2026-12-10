@@ -51,6 +51,10 @@
 #	define LAK_COMPILER_MSVC
 #endif
 
+#if defined(LAK_COMPILER_MSVC) || defined(__MINGW32__)
+#	define LAK_COMPILER_UCRT
+#endif
+
 #ifdef __INTEL_COMPILER
 #	define LAK_COMPILER_INTEL
 #endif

@@ -19,6 +19,11 @@ uint8_t lak::character_length(lak::string_view<char> str)
 	}
 }
 
+uint8_t lak::utf8_character_length(lak::string_view<char> str)
+{
+	return lak::character_length(lak::as_u8string(str));
+}
+
 uint8_t lak::character_length(lak::string_view<wchar_t> str)
 {
 	return lak::character_length(lak::string_view(
@@ -102,7 +107,7 @@ char32_t lak::codepoint(lak::string_view<char> str)
 {
 	if (str.size() >= 1 && static_cast<unsigned char>(str[0]) < 0x80)
 	{
-		return str[0];
+		return static_cast<char32_t>(str[0]);
 	}
 	else
 	{
@@ -111,6 +116,11 @@ char32_t lak::codepoint(lak::string_view<char> str)
 #endif
 		return 0;
 	}
+}
+
+char32_t lak::utf8_codepoint(lak::string_view<char> str)
+{
+	return lak::codepoint(lak::as_u8string(str));
 }
 
 char32_t lak::codepoint(lak::string_view<wchar_t> str)
@@ -124,7 +134,7 @@ char32_t lak::codepoint(lak::string_view<char8_t> str)
 	if (str.size() >= 1 &&
 	    (str[0] < 0x80 || (str[0] & 0b1100'0000U) == 0b0100'0000U))
 	{
-		return str[0];
+		return static_cast<char32_t>(str[0]);
 	}
 	else if (str.size() >= 2 && (str[0] & 0b1110'0000U) == 0b1100'0000U &&
 	         (str[1] & 0b1100'0000U) == 0b1000'0000U)
@@ -164,7 +174,7 @@ char32_t lak::codepoint(lak::string_view<char16_t> str)
 	if (str.size() >= 1 &&
 	    (str[0] & 0b1111'1000'0000'0000U) != 0b1101'1000'0000'0000U)
 	{
-		return str[0];
+		return static_cast<char32_t>(str[0]);
 	}
 	else if (str.size() >= 2 &&
 	         (str[0] & 0b1111'1100'0000'0000U) == 0b1101'1000'0000'0000U &&
@@ -188,7 +198,7 @@ char32_t lak::codepoint(lak::string_view<char32_t> str)
 	if (str.size() >= 1 && str[0] < 0x110000 &&
 	    (str[0] & 0b1111'1000'0000'0000U) != 0b1101'1000'0000'0000U)
 	{
-		return str[0];
+		return static_cast<char32_t>(str[0]);
 	}
 	else
 	{
@@ -215,6 +225,13 @@ lak::span<char> lak::from_codepoint(lak::codepoint_buffer_span<char> c,
 		c[0] = '\0';
 		return c.first(0);
 	}
+}
+
+lak::span<char> lak::from_codepoint(lak::codepoint_buffer_span_utf8_char c,
+                                    char32_t code)
+{
+	return (lak::span<char>)lak::from_codepoint(
+	  (lak::span<char8_t, lak::chars_per_codepoint_v<char8_t>>)c, code);
 }
 
 lak::span<wchar_t> lak::from_codepoint(lak::codepoint_buffer_span<wchar_t> c,
@@ -316,4 +333,11 @@ lak::span<char32_t> lak::from_codepoint(lak::codepoint_buffer_span<char32_t> c,
 		c[0] = 0xFFFDU;
 		return c.first(1);
 	}
+}
+
+void lak::append_codepoint_utf8(lak::string<char> &str, char32_t code)
+{
+	lak::codepoint_buffer_utf8_t buffer;
+	auto span = lak::from_codepoint(buffer, code);
+	str.insert(str.end(), span.begin(), span.end());
 }

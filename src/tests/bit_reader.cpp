@@ -1,3 +1,7 @@
+#include "lak/stdint.hpp"
+
+#include "lak/array.hpp"
+
 #include "lak/bit_reader.hpp"
 #include "lak/span.hpp"
 #include "lak/string_view.hpp"

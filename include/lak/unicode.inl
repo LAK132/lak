@@ -23,6 +23,12 @@ size_t lak::converted_string_length(lak::string_view<FROM> str)
 	return result;
 }
 
+template<typename TO>
+size_t lak::converted_utf8_string_length(lak::string_view<char> str)
+{
+	return lak::converted_string_length<TO>(lak::as_u8string(str));
+}
+
 template<typename CHAR>
 uint8_t lak::character_length(const lak::string<CHAR> &str, size_t offset)
 {
@@ -143,6 +149,19 @@ template<typename FROM>
 inline void lak::foreach_achar(lak::string_view<FROM> str, auto &&func)
 {
 	return lak::foreach_char<char>(str, func);
+}
+
+template<typename FROM>
+inline void lak::foreach_utf8_achar(lak::string_view<FROM> str, auto &&func)
+{
+	if constexpr (lak::is_same_v<char, FROM>)
+		for (const FROM &c : str) func(c);
+	else if constexpr (lak::is_same_v<char8_t, FROM>)
+		for (const FROM &c : str) func(static_cast<char>(c));
+	else
+		for (lak::codepoint_buffer_utf8_t buffer;
+		     const auto &[c, len] : lak::codepoint_range(str))
+			for (const char &ac : lak::from_codepoint(buffer, c)) func(ac);
 }
 
 template<typename FROM>

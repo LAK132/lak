@@ -1,7 +1,7 @@
 project(
 	'lak',
 	['c', 'cpp'],
-	meson_version: '>=1.4.0',
+	meson_version: '>=1.10.0',
 	license: 'MIT OR Unlicense',
 	license_files: [
 		'LICENSE',
@@ -25,6 +25,12 @@ if host_machine.system() == 'darwin'
 	add_languages('objcpp', native: false, required: true)
 endif
 
+if host_machine.system() == 'windows'
+	host_threads_dep = dependency('', required: false, native: false)
+else
+	host_threads_dep = dependency('threads', native: false)
+endif
+
 compilers = {
 	'build': {
 		'native': true,
@@ -32,6 +38,7 @@ compilers = {
 		'machine': build_machine,
 		'c': meson.get_compiler('c', native: true),
 		'cpp': meson.get_compiler('cpp', native: true),
+		'threads': dependency('threads', native: true),
 	},
 	'host': {
 		'native': false,
@@ -39,6 +46,7 @@ compilers = {
 		'machine': host_machine,
 		'c': meson.get_compiler('c', native: false),
 		'cpp': meson.get_compiler('cpp', native: false),
+		'threads': host_threads_dep,
 	},
 }
 cxx = compilers['host']['cpp']
@@ -99,10 +107,10 @@ foreach type, comps : compilers
 			native: comps['native'])
 
 		if comps['cpp'].get_id() == 'gcc'
-			if comps['cpp'].has_multi_arguments('-std=c++26', '-freflection')
-				# GCC >= 16.1
-				lak_reflection_argument += '-freflection'
-			endif
+			# if comps['cpp'].has_multi_arguments('-std=c++26', '-freflection')
+			# 	# GCC >= 16.1
+			# 	lak_reflection_argument += '-freflection'
+			# endif
 			if comps['cpp'].has_link_argument('-Wl,-lstdc++_libbacktrace')
 				# GCC <14
 				add_project_link_arguments(
@@ -522,6 +530,21 @@ lak_dep = declare_dependency(
 
 subdir('tools')
 
+foreach license : get_option('toolchain_license_files')
+	split = license.split(':')
+	if split.length() > 1
+		install_data(
+			split[-1],
+			install_dir:
+				get_option('licensedir') / 'toolchain' / '/'.join(split.slice(0, -1)),
+		)
+	else
+		install_data(
+			toolchain_license,
+			install_dir: get_option('licensedir') / 'toolchain',
+		)
+	endif
+endforeach
 meson.install_dependency_manifest(get_option('licensedir')/'licenses.json')
 
 if get_option('lak_enable_examples')

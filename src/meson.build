@@ -35,7 +35,7 @@ foreach type, comps : compilers
 		cpp_args: lak_reflection_argument,
 		include_directories: lakcore_inc,
 		dependencies: [
-			dependency('threads', native: comps['native']),
+			comps['threads'],
 			subproject('cie-cmf').get_variable('cie_cmf_dep'),
 		],
 		link_with: lakcore_system[type],

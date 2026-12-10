@@ -49,7 +49,7 @@ void lak::memmove(lak::span<byte_t> dst, lak::span<const byte_t> src)
 
 void *lak::aligned_alloc(size_t alignment, size_t size)
 {
-#if defined(LAK_COMPILER_MSVC)
+#if defined(LAK_COMPILER_UCRT)
 	return _aligned_malloc(size, alignment);
 #elif defined(LAK_COMPILER_EMSCRIPTEN)
 	return emmalloc_memalign(alignment, size);
@@ -60,7 +60,7 @@ void *lak::aligned_alloc(size_t alignment, size_t size)
 
 void lak::aligned_free(void *p)
 {
-#if defined(LAK_COMPILER_MSVC)
+#if defined(LAK_COMPILER_UCRT)
 	_aligned_free(p);
 #elif defined(LAK_COMPILER_EMSCRIPTEN)
 	emmalloc_free(p);

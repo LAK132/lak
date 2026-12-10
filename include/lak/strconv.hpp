@@ -21,6 +21,8 @@ namespace lak
 	template<typename FROM>
 	inline lak::astring to_astring(const lak::string<FROM> &str);
 	template<typename FROM>
+	inline lak::astring to_utf8_astring(const lak::string<FROM> &str);
+	template<typename FROM>
 	inline lak::wstring to_wstring(const lak::string<FROM> &str);
 	template<typename FROM>
 	inline lak::u8string to_u8string(const lak::string<FROM> &str);
@@ -36,6 +38,8 @@ namespace lak
 	template<typename FROM>
 	inline lak::astring to_astring(lak::string_view<FROM> str);
 	template<typename FROM>
+	inline lak::astring to_utf8_astring(lak::string_view<FROM> str);
+	template<typename FROM>
 	inline lak::wstring to_wstring(lak::string_view<FROM> str);
 	template<typename FROM>
 	inline lak::u8string to_u8string(lak::string_view<FROM> str);
@@ -47,6 +51,9 @@ namespace lak
 	template<typename FROM>
 	inline lak::astring to_astring(const FROM *str,
 	                               size_t max_length = lak::dynamic_extent);
+	template<typename FROM>
+	inline lak::astring to_utf8_astring(const FROM *str,
+	                                    size_t max_length = lak::dynamic_extent);
 	template<typename FROM>
 	inline lak::wstring to_wstring(const FROM *str,
 	                               size_t max_length = lak::dynamic_extent);

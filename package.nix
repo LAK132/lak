@@ -2,43 +2,15 @@
 	pkgs,
 	stdenv,
 	lib,
-	applyPatches,
-	fetchgit,
-	fetchzip,
-	fetchurl,
-	fetchpatch,
-	fetchFromGitHub,
-	git,
-	meson,
-	ninja,
-	gcc,
-	cmake,
-	pkg-config,
-	python3,
-	makeWrapper,
 
-	sdl3,
-	libglvnd,
-	libgbm,
-	libffi,
-	cairo,
-	vulkan-loader,
-
-	libxau,
-	libxdmcp,
-	libxcb,
-	libx11,
-	libxrandr,
-	libxkbcommon,
-
-	wayland-scanner,
-	wayland-protocols,
-	egl-wayland,
-	wayland,
-	libdecor,
+	enableSDL3 ? stdenv.hostPlatform.isUnix,
+	enableX11 ? stdenv.hostPlatform.isLinux,
+	enableWayland ? stdenv.hostPlatform.isLinux,
 
 	meson2nix,
 	overrideOptions ? {},
+	extraMesonFlags ? [],
+	preferStatic ? false,
 }:
 
 let
@@ -62,65 +34,88 @@ in
 stdenv.mkDerivation (finalAttrs: {
 	pname = "lak";
 	version = "v0.1.5";
-	meta.maintainers = [{
-		name = "LAK132";
-		github = "LAK132";
-		githubId = 1386467;
-	}];
+	meta = {
+		maintainers = [{
+			name = "LAK132";
+			github = "LAK132";
+			githubId = 1386467;
+		}];
+		platforms =
+			lib.platforms.linux ++
+			lib.platforms.darwin ++
+			lib.platforms.windows;
+	};
 
 	src = ./.;
 
 	# runs out of ram in release builds
 	mesonBuildType = "debug";
 
-	nativeBuildInputs = [
+	depsBuildBuild = [
+		pkgs.buildPackages.stdenv.cc
+	];
+
+	nativeBuildInputs = (with pkgs.buildPackages; [
 		git
 		meson
 		ninja
-		gcc
 		cmake
 		pkg-config
 		python3
+	] ++ lib.optionals stdenv.hostPlatform.isUnix [
 		makeWrapper
-	] ++ lib.optionals opts.lak_enable_windowing ([
+	]) ++ (with pkgs; lib.optionals opts.lak_enable_windowing ([
+	] ++ lib.optionals enableSDL3 [
 		sdl3
 	] ++ lib.optionals stdenv.hostPlatform.isLinux [
 		libglvnd
 		libgbm
 		libffi
 		cairo
-		# X11
+	] ++ lib.optionals enableX11 [
 		libxau
 		libxdmcp
 		libxcb
 		libx11
 		libxrandr
 		libxkbcommon
-		# Wayland
+	] ++ lib.optionals enableWayland [
 		wayland-scanner
 		wayland-protocols
 		egl-wayland
 		wayland
 		libdecor
-	]);
+	]));
 
-	buildInputs = lib.optionals opts.lak_enable_windowing ([
+	buildInputs = with pkgs; lib.optionals opts.lak_enable_windowing ([
+	] ++ lib.optionals enableSDL3 [
 		sdl3
-	] ++ lib.optionals stdenv.hostPlatform.isLinux [
-		# X11
+	] ++ lib.optionals enableX11 [
 		libxkbcommon
-		# Wayland
+	] ++ lib.optionals enableWayland [
 		wayland
 	] ++ lib.optionals subprojects.needsVulkan [
 		vulkan-loader
 	]);
 
-	mesonFlags = options.mesonFlags;
+	NIX_CFLAGS_LINK = lib.optionalString (stdenv.hostPlatform.isWindows && preferStatic) (
+		if (stdenv.cc.isGNU or false) || ((stdenv.cc.isClang or false) && ((stdenv.cc.libcxx or null) == null)) then
+			"-static -static-libgcc -static-libstdc++"
+		else if (stdenv.cc.isClang or false) && ((stdenv.cc.libcxx or null) != null) then
+			"-static"
+		else
+			""
+	);
+
+	mesonFlags =
+		options.mesonFlags ++
+		(lib.optionals preferStatic [(lib.mesonOption "prefer_static" "true")]) ++
+		extraMesonFlags;
 
 	postPatch = subprojects.postPatch;
 
-	postFixup = lib.optionalString subprojects.needsVulkan (lib.strings.join " " (lib.forEach vulkanInstallTargets (b: ''
-		wrapProgram $out/bin/${b} \
-			--set LD_LIBRARY_PATH "${lib.makeLibraryPath [ vulkan-loader ]}"
+	postFixup = lib.optionalString (stdenv.hostPlatform.isUnix && subprojects.needsVulkan) (lib.strings.join " " (lib.forEach vulkanInstallTargets (b: ''
+		wrapProgram "$out/bin/${b}" \
+			--set LD_LIBRARY_PATH "${lib.makeLibraryPath [ pkgs.vulkan-loader ]}"
 	'')));
 })
