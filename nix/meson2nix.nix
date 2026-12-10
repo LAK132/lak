@@ -108,8 +108,7 @@ let
 		assert lib.assertMsg (builtins.isBool v) "expected bool, got ${builtins.typeOf v}";
 		{ ${name} = { type = "boolean"; value = v; }; });
 	makeCombo = (name: v:
-		assert lib.assertMsg (builtins.isList v) "expected list, got ${builtins.typeOf v}";
-		assert lib.assertMsg (builtins.all builtins.isString v) "expected list of string";
+		assert lib.assertMsg (builtins.isString v) "expected string, got ${builtins.typeOf v}";
 		{ ${name} = { type = "combo"; value = v; }; });
 	makeInt = (name: v:
 		assert lib.assertMsg (builtins.isInt v) "expected int, got ${builtins.typeOf v}";
