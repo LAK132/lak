@@ -170,7 +170,7 @@ int main()
 	        .setup_options = {},
 	        .build_type    = build_type_t::plain,
 	      }},
-	      .target = "lak"s,
+	      .target = "lak-windows-x86_64"s,
 	      .run    = "cd result/bin ; "
 	                "wine lak_test.exe --help ; "
 	                "wine lak_test.exe --testall"s,
