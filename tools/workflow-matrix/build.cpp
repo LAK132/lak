@@ -128,52 +128,29 @@ int main()
 	for (auto &t : windows_targets)
 	{
 		for (auto &s : t.setups) s.setup_options += " --vsenv"s;
-		if (!t.run.empty()) t.run = "( cd build ; "s + t.run + " )"s;
+		if (!t.run.empty()) t.run = "cd build ; "s + t.run;
 	}
 
 	std::vector<target_t> windows_x86_targets = common_targets;
-	for (auto &t : windows_x86_targets) t.run = "( cd build ; "s + t.run + " )"s;
+	for (auto &t : windows_x86_targets) t.run = "cd build ; "s + t.run;
 
 	std::vector<target_t> ubuntu_targets = native_targets;
 	for (auto &t : ubuntu_targets)
 	{
 		for (auto &s : t.setups) s.build_type = build_type_t::debug;
-		if (!t.run.empty()) t.run = "( cd build ; "s + t.run + " )"s;
+		if (!t.run.empty()) t.run = "cd build ; "s + t.run;
 	}
 
 	std::vector<target_t> ubuntu_x86_targets = common_targets;
 	for (auto &t : ubuntu_x86_targets)
 	{
 		for (auto &s : t.setups) s.build_type = build_type_t::debug;
-		if (!t.run.empty()) t.run = "( cd build ; "s + t.run + " )"s;
+		if (!t.run.empty()) t.run = "cd build ; "s + t.run;
 	}
 
 	std::vector<target_t> macos_targets = native_targets;
 	for (auto &t : macos_targets)
-		if (!t.run.empty()) t.run = "( cd build ; "s + t.run + " )"s;
-
-	std::vector<target_t> nix_targets = std::vector<target_t>{
-	  {
-	    .setups = {{
-	      .setup_options = {},
-	      .build_type    = build_type_t::plain,
-	    }},
-	    .target = "lak"s,
-	    .run    = "lak_test --help ; "
-	              "lak_test --testall"s,
-	  },
-	  {
-	    .setups = {{
-	      .setup_options = {},
-	      .build_type    = build_type_t::plain,
-	    }},
-	    .target = "lak-windows-x86_64"s,
-	    .run    = "wine lak_test.exe --help ; "
-	              "wine lak_test.exe --testall"s,
-	  },
-	};
-	for (auto &t : nix_targets)
-		if (!t.run.empty()) t.run = "( cd result/bin ; "s + t.run + " )"s;
+		if (!t.run.empty()) t.run = "cd build ; "s + t.run;
 
 	std::vector<matrix_entry_t> entries = {
 	  // --- x64 ---
@@ -190,8 +167,32 @@ int main()
 	    .targets = macos_targets,
 	  },
 	  {
+	    .host    = wine_x64_host,
+	    .targets = {{
+	      .setups = {{
+	        .name          = "core tests"s,
+	        .setup_options = {},
+	        .build_type    = build_type_t::plain,
+	      }},
+	      .target = "lak"s,
+	      .run    = "cd result/bin ; "
+	                "wine lak_test.exe --help ; "
+	                "wine lak_test.exe --testall"s,
+	    }},
+	  },
+	  {
 	    .host    = nixos_x64_host,
-	    .targets = nix_targets,
+	    .targets = {{
+	      .setups = {{
+	        .name          = "core tests"s,
+	        .setup_options = {},
+	        .build_type    = build_type_t::plain,
+	      }},
+	      .target = "lak"s,
+	      .run    = "cd result/bin ; "
+	                "./lak_test --help ; "
+	                "./lak_test --testall"s,
+	    }},
 	  },
 
 	  // --- arm64 ---
