@@ -7,7 +7,6 @@ static const std::string windows_intel_runner = "windows-2025-vs2026";
 static const std::string windows_arm_runner   = "windows-11-vs2026-arm";
 static const std::string ubuntu_intel_runner  = "ubuntu-26.04";
 static const std::string ubuntu_arm_runner    = "ubuntu-26.04-arm";
-static const std::string macos_intel_runner   = "macos-26-intel";
 static const std::string macos_arm_runner     = "macos-26";
 static const std::string nixos_runner         = "nixos-26.11";
 
@@ -45,10 +44,6 @@ static const host_t ubuntu_x64_host  = {.name   = "ubuntu-x64",
                                         .runner = ubuntu_intel_runner,
                                         .target = "ubuntu",
                                         .arch   = "x64"};
-static const host_t macos_x64_host   = {.name   = "macos-x64",
-                                        .runner = macos_intel_runner,
-                                        .target = "macos",
-                                        .arch   = "x64"};
 static const host_t nixos_x64_host   = {.name    = "nixos-x64",
                                         .runner  = ubuntu_intel_runner,
                                         .target  = "nixos",
@@ -56,15 +51,15 @@ static const host_t nixos_x64_host   = {.name    = "nixos-x64",
                                         .nixpkgs = nixos_runner};
 
 static const host_t windows_arm64_host = {.name   = "win-arm64",
-                                          .runner = windows_intel_runner,
+                                          .runner = windows_arm_runner,
                                           .target = "windows",
                                           .arch   = "arm64"};
 static const host_t ubuntu_arm64_host  = {.name   = "ubuntu-arm64",
-                                          .runner = ubuntu_intel_runner,
+                                          .runner = ubuntu_arm_runner,
                                           .target = "ubuntu",
                                           .arch   = "arm64"};
 static const host_t macos_arm64_host   = {.name   = "macos-arm64",
-                                          .runner = macos_intel_runner,
+                                          .runner = macos_arm_runner,
                                           .target = "macos",
                                           .arch   = "arm64"};
 

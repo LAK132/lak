@@ -163,10 +163,6 @@ int main()
 	    .targets = ubuntu_targets,
 	  },
 	  {
-	    .host    = macos_x64_host,
-	    .targets = macos_targets,
-	  },
-	  {
 	    .host    = wine_x64_host,
 	    .targets = {{
 	      .setups = {{
