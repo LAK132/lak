@@ -74,8 +74,8 @@ namespace lak
 
 	lak::span<char> from_codepoint(lak::codepoint_buffer_span<char> buffer,
 	                               char32_t code);
-	lak::span<char> from_codepoint(lak::codepoint_buffer_span_utf8_char buffer,
-	                               char32_t code);
+	lak::span<char> utf8_from_codepoint(
+	  lak::codepoint_buffer_span_utf8_char buffer, char32_t code);
 	lak::span<wchar_t> from_codepoint(lak::codepoint_buffer_span<wchar_t> buffer,
 	                                  char32_t code);
 	lak::span<char8_t> from_codepoint(lak::codepoint_buffer_span<char8_t> buffer,

@@ -227,8 +227,8 @@ lak::span<char> lak::from_codepoint(lak::codepoint_buffer_span<char> c,
 	}
 }
 
-lak::span<char> lak::from_codepoint(lak::codepoint_buffer_span_utf8_char c,
-                                    char32_t code)
+lak::span<char> lak::utf8_from_codepoint(
+  lak::codepoint_buffer_span_utf8_char c, char32_t code)
 {
 	return (lak::span<char>)lak::from_codepoint(
 	  (lak::span<char8_t, lak::chars_per_codepoint_v<char8_t>>)c, code);
