@@ -11,22 +11,80 @@ static const std::string macos_intel_runner   = "macos-26-intel";
 static const std::string macos_arm_runner     = "macos-26";
 static const std::string nixos_runner         = "nixos-26.11";
 
-struct os_t
+struct host_t
 {
+	std::string name;
 	std::string runner;
-	std::string system;
+	std::string target;
 	std::string arch;
+	std::string nixpkgs = {};
 
-	inline friend std::ostream &operator<<(std::ostream &strm, const os_t &os)
+	inline friend std::ostream &operator<<(std::ostream &strm,
+	                                       const host_t &host)
 	{
-		strm << "os:{";
-		strm << "runner:\"" << os.runner << "\",";
-		strm << "system:\"" << os.system << "\",";
-		strm << "arch:\"" << os.arch << "\"";
+		strm << "host:{";
+		strm << "runner:\"" << host.runner << "\",";
+		strm << "target:\"" << host.target << "\",";
+		strm << "arch:\"" << host.arch << "\",";
+		strm << "nixpkgs:\"" << host.nixpkgs << "\"";
 		strm << "},";
 		return strm;
 	}
 };
+
+static const host_t windows_x64_host = {.name   = "win-x64",
+                                        .runner = windows_intel_runner,
+                                        .target = "windows",
+                                        .arch   = "x64"};
+static const host_t wine_x64_host    = {.name    = "wine-x64",
+                                        .runner  = ubuntu_intel_runner,
+                                        .target  = "windows",
+                                        .arch    = "x64",
+                                        .nixpkgs = nixos_runner};
+static const host_t ubuntu_x64_host  = {.name   = "ubuntu-x64",
+                                        .runner = ubuntu_intel_runner,
+                                        .target = "ubuntu",
+                                        .arch   = "x64"};
+static const host_t macos_x64_host   = {.name   = "macos-x64",
+                                        .runner = macos_intel_runner,
+                                        .target = "macos",
+                                        .arch   = "x64"};
+static const host_t nixos_x64_host   = {.name    = "nixos-x64",
+                                        .runner  = ubuntu_intel_runner,
+                                        .target  = "nixos",
+                                        .arch    = "x64",
+                                        .nixpkgs = nixos_runner};
+
+static const host_t windows_arm64_host = {.name   = "win-arm64",
+                                          .runner = windows_intel_runner,
+                                          .target = "windows",
+                                          .arch   = "arm64"};
+static const host_t ubuntu_arm64_host  = {.name   = "ubuntu-arm64",
+                                          .runner = ubuntu_intel_runner,
+                                          .target = "ubuntu",
+                                          .arch   = "arm64"};
+static const host_t macos_arm64_host   = {.name   = "macos-arm64",
+                                          .runner = macos_intel_runner,
+                                          .target = "macos",
+                                          .arch   = "arm64"};
+
+static const host_t windows_x86_host = {.name   = "win-x86",
+                                        .runner = windows_intel_runner,
+                                        .target = "windows",
+                                        .arch   = "x86"};
+static const host_t ubuntu_x86_host  = {.name   = "ubuntu-x86",
+                                        .runner = ubuntu_intel_runner,
+                                        .target = "ubuntu",
+                                        .arch   = "x86"};
+
+static const host_t wasm32_host = {.name   = "wasm32",
+                                   .runner = ubuntu_intel_runner,
+                                   .target = "ubuntu",
+                                   .arch   = "wasm32"};
+static const host_t wasm64_host = {.name   = "wasm64",
+                                   .runner = ubuntu_intel_runner,
+                                   .target = "ubuntu",
+                                   .arch   = "wasm64"};
 
 enum struct build_type_t
 {
@@ -55,6 +113,7 @@ inline std::string build_type_string(build_type_t bt)
 
 struct setup_t
 {
+	std::string name;
 	std::string setup_options;
 	build_type_t build_type = build_type_t::debug;
 	std::string compile_options;
@@ -62,6 +121,7 @@ struct setup_t
 
 struct target_t
 {
+	std::string name;
 	std::vector<setup_t> setups;
 	std::string target;
 	std::string run;
@@ -79,7 +139,7 @@ inline std::vector<target_t> operator+(std::vector<target_t> a,
 
 struct matrix_entry_t
 {
-	os_t os;
+	host_t host;
 	std::vector<target_t> targets;
 
 	inline friend std::ostream &operator<<(std::ostream &strm,
@@ -93,7 +153,9 @@ struct matrix_entry_t
 			for (const auto &s : t.setups)
 			{
 				strm << "{";
-				strm << e.os;
+				strm << e.host;
+				strm << "name:\"" << e.host.name << "-" << t.name << "-" << s.name
+				     << "\",";
 				strm << "setup_options:\"" << s.setup_options << "\",";
 				strm << "compile_options:\"" << s.compile_options << "\",";
 				strm << "build_type:\"" << build_type_string(s.build_type) << "\",";

@@ -167,65 +167,49 @@ int main()
 	std::vector<matrix_entry_t> entries = {
 	  // --- x64 ---
 	  {
-	    .os      = {.runner = windows_intel_runner,
-	                .system = "windows"s,
-	                .arch   = "x64"s},
+	    .host    = windows_x64_host,
 	    .targets = windows_targets,
 	  },
 	  {
-	    .os      = {.runner = ubuntu_intel_runner,
-	                .system = "ubuntu"s,
-	                .arch   = "x64"s},
+	    .host    = ubuntu_x64_host,
 	    .targets = ubuntu_targets,
 	  },
 	  {
-	    .os = {.runner = macos_intel_runner, .system = "macos"s, .arch = "x64"s},
+	    .host    = macos_x64_host,
 	    .targets = macos_targets,
 	  },
 	  {
-	    .os      = {.runner = ubuntu_intel_runner,
-	                .system = nixos_runner,
-	                .arch   = "x64"s},
+	    .host    = nixos_x64_host,
 	    .targets = nix_targets,
 	  },
 
 	  // --- arm64 ---
 	  // {
-	  //   .os      = {.runner = windows_arm_runner,
-	  //               .system = "windows"s,
-	  //               .arch   = "arm64"s},
+	  //   .host    = windows_arm64_host,
 	  //   .targets = windows_targets,
 	  // },
 	  // {
-	  //   .os      = {.runner = ubuntu_arm_runner,
-	  //               .system = "ubuntu"s,
-	  //               .arch   = "arm64"s},
+	  //   .host    = ubuntu_arm64_host,
 	  //   .targets = native_targets,
 	  // },
 	  {
-	    .os = {.runner = macos_arm_runner, .system = "macos"s, .arch = "arm64"s},
+	    .host    = macos_arm64_host,
 	    .targets = macos_targets,
 	  },
 
 	  // --- x86 ---
 	  {
-	    .os      = {.runner = windows_intel_runner,
-	                .system = "windows"s,
-	                .arch   = "x86"s},
+	    .host    = windows_x86_host,
 	    .targets = windows_x86_targets,
 	  },
 	  {
-	    .os      = {.runner = ubuntu_intel_runner,
-	                .system = "ubuntu"s,
-	                .arch   = "x86"s},
+	    .host    = ubuntu_x86_host,
 	    .targets = ubuntu_x86_targets,
 	  },
 
 	  // --- wasm32 ---
 	  {
-	    .os      = {.runner = ubuntu_intel_runner,
-	                .system = "ubuntu"s,
-	                .arch   = "wasm32"s},
+	    .host    = wasm32_host,
 	    .targets = {{
 	      .setups = {{.setup_options =
 	                    "--cross-file=cross/emscripten.txt "
@@ -240,9 +224,7 @@ int main()
 
 	  // --- wasm64 ---
 	  {
-	    .os      = {.runner = ubuntu_intel_runner,
-	                .system = "ubuntu"s,
-	                .arch   = "wasm64"s},
+	    .host    = wasm64_host,
 	    .targets = {{
 	      .setups = {{.setup_options =
 	                    "--cross-file=cross/emscripten.txt "

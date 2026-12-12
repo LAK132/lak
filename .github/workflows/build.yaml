@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
-    runs-on: ${{ matrix.os.runner }}
+    runs-on: ${{ matrix.host.runner }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -34,50 +34,61 @@ jobs:
         with:
           python-version: '3.11'
 
-      - if: startsWith(matrix.os.system, 'nixos')
-        uses: cachix/install-nix-action@v31
-        with:
-          nix_path: nixpkgs=channel:${{ matrix.os.system }}
+      # --- windows runner specific setup ---
 
-      - if: matrix.os.system == 'windows'
+      - if: startsWith(matrix.host.runner, 'windows')
         uses: TheMrMilchmann/setup-msvc-dev@v4
         with:
-          arch: ${{ matrix.os.arch }}
-      - if: matrix.os.system == 'windows'
+          arch: ${{ matrix.host.arch }}
+      - if: startsWith(matrix.host.runner, 'windows')
         run: |
           python3 -m pip install --upgrade pip setuptools wheel
           python3 -m pip install meson ninja
 
-      - if: matrix.os.system == 'ubuntu' && matrix.os.arch == 'x86'
+      # --- ubuntu runner specific setup ---
+
+      - if: matrix.host.nixpkgs != ''
+        uses: cachix/install-nix-action@v31
+        with:
+          nix_path: nixpkgs=channel:${{ matrix.host.nixpkgs }}
+
+      - if: startsWith(matrix.host.runner, 'ubuntu') && matrix.host.arch == 'x86'
         uses: egor-tensin/setup-gcc@v2
         with:
           version: latest
-          platform: ${{ matrix.os.arch }}
-      - if: matrix.os.system == 'ubuntu' && startsWith(matrix.os.arch, 'wasm')
+          platform: ${{ matrix.host.arch }}
+      - if: startsWith(matrix.host.runner, 'ubuntu') && startsWith(matrix.host.arch, 'wasm')
         uses: emscripten-core/setup-emsdk@v15
         with:
           version: 6.0.0
-      - if: matrix.os.system == 'ubuntu'
+      - if: startsWith(matrix.host.runner, 'ubuntu')
         run: |
           sudo apt-get autopurge -y needrestart
           sudo apt-get update
-          sudo apt-get install -y wine wine64 libx11-dev libx11-xcb-dev libxrandr-dev libwayland-dev libcairo2-dev libegl1-mesa-dev libgbm-dev
+          sudo apt-get install -y wine wine64 zip libx11-dev libx11-xcb-dev libxrandr-dev libwayland-dev libcairo2-dev libegl1-mesa-dev libgbm-dev
           sudo python3 -m pip install --upgrade setuptools
           sudo python3 -m pip install meson ninja
 
-      - if: matrix.os.system == 'macos'
+      # --- macos runner specific setup ---
+
+      - if: startsWith(matrix.host.runner, 'macos')
         run: |
           brew install meson ninja
           echo "CC=$(brew --prefix llvm@20)/bin/clang" >> $GITHUB_ENV
           echo "CXX=$(brew --prefix llvm@20)/bin/clang++" >> $GITHUB_ENV
 
-      - if: startsWith(matrix.os.system, 'nixos')
+      # --- target specific setup ---
+
+      - if: matrix.host.nixpkgs != ''
         run: |
           nix build ".#${{ matrix.target }}"
-      - if: ${{ !startsWith(matrix.os.system, 'nixos') }}
+      - if: matrix.host.nixpkgs == ''
         run: |
           meson setup build ${{ matrix.setup_options }} --buildtype=${{ matrix.build_type }}
           meson compile -C build ${{ matrix.compile_options }} ${{ matrix.target }}
+
+      # --- run! ---
+
       - if: matrix.run != ''
         run: ${{ matrix.run }}
 
