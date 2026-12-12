@@ -123,11 +123,11 @@ if get_option('lak_install_targets').contains('cobalt')
 		cobalt_opts.set_install(true, target: 'WinPixEventRuntime')
 		dxc_bin_dir = cobalt_source_root/'External'/'Cache'/'DirectXShaderCompilerOfficial'/'bin'
 		if host_machine.cpu_family() == 'x86'
-			meson.add_install_script('install_dxc_x86.py')
+			meson.add_install_script(find_program('python3'), 'install_dxc_x86.py')
 		elif host_machine.cpu_family() == 'x86_64'
-			meson.add_install_script('install_dxc_x64.py')
+			meson.add_install_script(find_program('python3'), 'install_dxc_x64.py')
 		elif host_machine.cpu_family() == 'aarch64'
-			meson.add_install_script('install_dxc_arm64.py')
+			meson.add_install_script(find_program('python3'), 'install_dxc_arm64.py')
 		endif
 	endif
 	if lak_cobalt_enabled_renderers.contains('Vulkan')
@@ -137,7 +137,7 @@ if get_option('lak_install_targets').contains('cobalt')
 		endif
 		if host_machine.system() == 'darwin'
 			cobalt_opts.set_install(true, target: 'vulkan')
-			meson.add_install_script('install_moltenvk.py')
+			meson.add_install_script(find_program('python3'), 'install_moltenvk.py')
 		endif
 	endif
 	if lak_cobalt_enabled_renderers.contains('Metal')
