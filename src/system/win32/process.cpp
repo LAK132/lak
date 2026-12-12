@@ -301,32 +301,20 @@ std::istream *lak::process::std_err() const
 void lak::process::close_std_in()
 {
 	if (!_impl) return;
-#ifdef LAK_COMPILER_GNUC
 	_impl->std_in_strm.flush().rdbuf(nullptr);
 	_impl->std_in_buf.reset();
-#else
-	_impl->std_in_strm.close();
-#endif
 }
 
 void lak::process::close_std_out()
 {
 	if (!_impl) return;
-#ifdef LAK_COMPILER_GNUC
 	_impl->std_out_strm.rdbuf(nullptr);
 	_impl->std_out_buf.reset();
-#else
-	_impl->std_out_strm.close();
-#endif
 }
 
 void lak::process::close_std_err()
 {
 	if (!_impl) return;
-#ifdef LAK_COMPILER_GNUC
 	_impl->std_err_strm.rdbuf(nullptr);
 	_impl->std_err_buf.reset();
-#else
-	_impl->std_err_strm.close();
-#endif
 }
