@@ -73,8 +73,8 @@ jobs:
 
       - if: startsWith(matrix.os.system, 'nixos')
         run: |
-          nix build .#${{ matrix.target }}
-      - if: !startsWith(matrix.os.system, 'nixos')
+          nix build ".#${{ matrix.target }}"
+      - if: ${{ !startsWith(matrix.os.system, 'nixos') }}
         run: |
           meson setup build ${{ matrix.setup_options }} --buildtype=${{ matrix.build_type }}
           meson compile -C build ${{ matrix.compile_options }} ${{ matrix.target }}
