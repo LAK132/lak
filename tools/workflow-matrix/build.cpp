@@ -26,8 +26,8 @@ int main()
 	      .build_type    = build_type_t::debug_optimised,
 	    }},
 	    .target = "lak_test"s,
-	    .run    = "lak_test --help ; "
-	              "lak_test --testall"s,
+	    .run    = "./lak_test --help ; "
+	              "./lak_test --testall"s,
 	  },
 	};
 
@@ -58,8 +58,8 @@ int main()
 	                   .build_type = build_type_t::debug_optimised,
 	                 }},
 	      .target = "lak_test"s,
-	      .run    = "lak_test --help ; "
-	                "lak_test --testall"s,
+	      .run    = "./lak_test --help ; "
+	                "./lak_test --testall"s,
 	    },
 	    {
 	      .setups = {{
@@ -105,8 +105,8 @@ int main()
 	           .build_type = build_type_t::debug_optimised,
 	         }},
 	      .target = "lak_test"s,
-	      .run    = "lak_test --help ; "
-	                "lak_test --testall"s,
+	      .run    = "./lak_test --help ; "
+	                "./lak_test --testall"s,
 	    },
 	    {
 	      .setups = {{

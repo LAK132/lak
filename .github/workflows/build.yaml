@@ -87,8 +87,6 @@ jobs:
         run: |
           meson setup build ${{ matrix.setup_options }} --buildtype=${{ matrix.build_type }}
           meson compile -C build ${{ matrix.compile_options }} ${{ matrix.target }}
-          ls -la
-          ls -la build/
 
       # --- run! ---
 
