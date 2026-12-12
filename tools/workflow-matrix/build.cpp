@@ -7,7 +7,7 @@ int main()
 	std::vector<target_t> common_targets = {
 	  {
 	    .setups = {{
-	      .name          = "examples"s,
+	      .name          = "build examples"s,
 	      .setup_options = meson_option("lak_enable_examples", {"true"}) +
 	                       meson_option("lak_enable_windowing", {"true"}) +
 	                       meson_option("lak_enable_glm", {"true"}) +
@@ -63,7 +63,7 @@ int main()
 	    },
 	    {
 	      .setups = {{
-	        .name          = "cobalt tests"s,
+	        .name          = "build cobalt"s,
 	        .setup_options = meson_option("lak_enable_tests", {"false"}) +
 	                         meson_option("lak_enable_examples", {"true"}) +
 	                         meson_option("lak_enable_windowing", {"true"}) +
@@ -110,7 +110,7 @@ int main()
 	    },
 	    {
 	      .setups = {{
-	        .name          = "cobalt tests"s,
+	        .name          = "build cobalt"s,
 	        .setup_options = meson_option("lak_enable_tests", {"false"}) +
 	                         meson_option("lak_enable_examples", {"true"}) +
 	                         meson_option("lak_enable_windowing", {"true"}) +
@@ -128,7 +128,7 @@ int main()
 	for (auto &t : windows_targets)
 	{
 		for (auto &s : t.setups) s.setup_options += " --vsenv"s;
-		t.run = "( cd build ; "s + t.run + " )"s;
+		if (!t.run.empty()) t.run = "( cd build ; "s + t.run + " )"s;
 	}
 
 	std::vector<target_t> windows_x86_targets = common_targets;
@@ -138,18 +138,19 @@ int main()
 	for (auto &t : ubuntu_targets)
 	{
 		for (auto &s : t.setups) s.build_type = build_type_t::debug;
-		t.run = "( cd build ; "s + t.run + " )"s;
+		if (!t.run.empty()) t.run = "( cd build ; "s + t.run + " )"s;
 	}
 
 	std::vector<target_t> ubuntu_x86_targets = common_targets;
 	for (auto &t : ubuntu_x86_targets)
 	{
 		for (auto &s : t.setups) s.build_type = build_type_t::debug;
-		t.run = "( cd build ; "s + t.run + " )"s;
+		if (!t.run.empty()) t.run = "( cd build ; "s + t.run + " )"s;
 	}
 
 	std::vector<target_t> macos_targets = native_targets;
-	for (auto &t : macos_targets) t.run = "( cd build ; "s + t.run + " )"s;
+	for (auto &t : macos_targets)
+		if (!t.run.empty()) t.run = "( cd build ; "s + t.run + " )"s;
 
 	std::vector<target_t> nix_targets = std::vector<target_t>{
 	  {
@@ -171,7 +172,8 @@ int main()
 	              "wine lak_test.exe --testall"s,
 	  },
 	};
-	for (auto &t : nix_targets) t.run = "( cd result/bin ; "s + t.run + " )"s;
+	for (auto &t : nix_targets)
+		if (!t.run.empty()) t.run = "( cd result/bin ; "s + t.run + " )"s;
 
 	std::vector<matrix_entry_t> entries = {
 	  // --- x64 ---
