@@ -10,7 +10,8 @@ int main()
 	    .targets =
 	      {
 	        {
-	          .setups = {{.setup_options = {},
+	          .setups = {{.name          = "release"s,
+	                      .setup_options = {},
 	                      .build_type    = build_type_t::release}},
 	          .target = "lak-windows-x86_64"s,
 	          .run    = "wine install/bin/lak_test.exe --help ; "

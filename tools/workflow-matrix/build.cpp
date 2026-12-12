@@ -6,8 +6,8 @@ int main()
 
 	std::vector<target_t> common_targets = {
 	  {
-	    // examples
 	    .setups = {{
+	      .name          = "examples"s,
 	      .setup_options = meson_option("lak_enable_examples", {"true"}) +
 	                       meson_option("lak_enable_windowing", {"true"}) +
 	                       meson_option("lak_enable_glm", {"true"}) +
@@ -20,8 +20,8 @@ int main()
 	    .run    = {},
 	  },
 	  {
-	    // tests
 	    .setups = {{
+	      .name          = "core tests"s,
 	      .setup_options = meson_option("lak_enable_tests", {"true"}),
 	      .build_type    = build_type_t::debug_optimised,
 	    }},
@@ -34,31 +34,36 @@ int main()
 	std::vector<target_t> native_targets =
 	  std::vector<target_t>{
 	    {
-	      // tests
-	      .setups = {{.setup_options =
-	                    meson_option("lak_enable_tests", {"true"}) +
-	                    meson_option("lak_enable_godot_cpp", {"true"}) +
-	                    meson_option("lak_enable_lua", {"true"}) +
-	                    meson_option("lak_enable_stb", {"true"}) +
-	                    meson_option("lak_enable_stb_image", {"true"}) +
-	                    meson_option("lak_enable_stb_image_write", {"true"}),
-	                  .build_type = build_type_t::debug_optimised},
-	                 {.setup_options =
-	                    meson_option("lak_enable_tests", {"true"}) +
-	                    meson_option("lak_enable_windowing", {"true"}) +
-	                    meson_option("lak_use_native_file_dialog", {"false"}) +
-	                    meson_option("sdl2_from_source", {"true"}) +
-	                    meson_option("lak_backend", {"sdl2"}) +
-	                    meson_option("lak_enable_glm", {"true"}) +
-	                    meson_option("lak_enable_imgui", {"true"}),
-	                  .build_type = build_type_t::debug_optimised}},
+	      .setups = {{
+	                   .name = "commandline tests"s,
+	                   .setup_options =
+	                     meson_option("lak_enable_tests", {"true"}) +
+	                     meson_option("lak_enable_godot_cpp", {"true"}) +
+	                     meson_option("lak_enable_lua", {"true"}) +
+	                     meson_option("lak_enable_stb", {"true"}) +
+	                     meson_option("lak_enable_stb_image", {"true"}) +
+	                     meson_option("lak_enable_stb_image_write", {"true"}),
+	                   .build_type = build_type_t::debug_optimised,
+	                 },
+	                 {
+	                   .name = "windowing tests"s,
+	                   .setup_options =
+	                     meson_option("lak_enable_tests", {"true"}) +
+	                     meson_option("lak_enable_windowing", {"true"}) +
+	                     meson_option("lak_use_native_file_dialog", {"false"}) +
+	                     meson_option("sdl2_from_source", {"true"}) +
+	                     meson_option("lak_backend", {"sdl2"}) +
+	                     meson_option("lak_enable_glm", {"true"}) +
+	                     meson_option("lak_enable_imgui", {"true"}),
+	                   .build_type = build_type_t::debug_optimised,
+	                 }},
 	      .target = "lak_test"s,
 	      .run    = "lak_test --help ; "
 	                "lak_test --testall"s,
 	    },
 	    {
-	      // test building with cobalt
 	      .setups = {{
+	        .name          = "cobalt tests"s,
 	        .setup_options = meson_option("lak_enable_tests", {"false"}) +
 	                         meson_option("lak_enable_examples", {"true"}) +
 	                         meson_option("lak_enable_windowing", {"true"}) +
@@ -79,29 +84,33 @@ int main()
 	  std::vector<target_t>{
 	    {
 	      .setups =
-	        {
-	          {.setup_options =
+	        {{
+	           .name = "commandline tests"s,
+	           .setup_options =
 	             meson_option("lak_enable_tests", {"true"}) +
 	             // "Compatibility with CMake < 3.5 has been removed from CMake."
 	             // meson_option("lak_enable_libfive", {"true"}) +
 	             meson_option("lak_enable_lmdb", {"true"}),
-	           .build_type = build_type_t::debug_optimised},
-	          {.setup_options =
+	           .build_type = build_type_t::debug_optimised,
+	         },
+	         {
+	           .name = "windowing tests"s,
+	           .setup_options =
 	             meson_option("lak_enable_tests", {"true"}) +
 	             meson_option("lak_enable_windowing", {"true"}) +
 	             meson_option("lak_use_native_file_dialog", {"true"}) +
 	             meson_option("lak_backend", {"win32"}) +
 	             meson_option("lak_enable_glm", {"true"}) +
 	             meson_option("lak_enable_imgui", {"true"}),
-	           .build_type = build_type_t::debug_optimised},
-	        },
+	           .build_type = build_type_t::debug_optimised,
+	         }},
 	      .target = "lak_test"s,
 	      .run    = "lak_test --help ; "
 	                "lak_test --testall"s,
 	    },
 	    {
-	      // test building with cobalt
 	      .setups = {{
+	        .name          = "cobalt tests"s,
 	        .setup_options = meson_option("lak_enable_tests", {"false"}) +
 	                         meson_option("lak_enable_examples", {"true"}) +
 	                         meson_option("lak_enable_windowing", {"true"}) +

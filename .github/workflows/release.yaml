@@ -43,6 +43,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     runs-on: ${{ matrix.host.runner }}
+    name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v6
         with:

@@ -121,7 +121,6 @@ struct setup_t
 
 struct target_t
 {
-	std::string name;
 	std::vector<setup_t> setups;
 	std::string target;
 	std::string run;
@@ -154,8 +153,7 @@ struct matrix_entry_t
 			{
 				strm << "{";
 				strm << e.host;
-				strm << "name:\"" << e.host.name << "-" << t.name << "-" << s.name
-				     << "\",";
+				strm << "name:\"" << e.host.name << "-" << s.name << "\",";
 				strm << "setup_options:\"" << s.setup_options << "\",";
 				strm << "compile_options:\"" << s.compile_options << "\",";
 				strm << "build_type:\"" << build_type_string(s.build_type) << "\",";
