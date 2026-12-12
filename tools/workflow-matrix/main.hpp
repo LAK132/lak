@@ -9,6 +9,7 @@ static const std::string ubuntu_intel_runner  = "ubuntu-26.04";
 static const std::string ubuntu_arm_runner    = "ubuntu-26.04-arm";
 static const std::string macos_intel_runner   = "macos-26-intel";
 static const std::string macos_arm_runner     = "macos-26";
+static const std::string nixos_runner         = "nixos-26.11";
 
 struct os_t
 {

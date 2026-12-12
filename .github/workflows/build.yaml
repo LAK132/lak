@@ -34,6 +34,11 @@ jobs:
         with:
           python-version: '3.11'
 
+      - if: startsWith(matrix.os.system, 'nixos')
+        uses: cachix/install-nix-action@v31
+        with:
+          nix_path: nixpkgs=channel:${{ matrix.os.system }}
+
       - if: matrix.os.system == 'windows'
         uses: TheMrMilchmann/setup-msvc-dev@v4
         with:
@@ -56,7 +61,7 @@ jobs:
         run: |
           sudo apt-get autopurge -y needrestart
           sudo apt-get update
-          sudo apt-get install -y libx11-dev libx11-xcb-dev libxrandr-dev libwayland-dev libcairo2-dev libegl1-mesa-dev libgbm-dev
+          sudo apt-get install -y wine wine64 libx11-dev libx11-xcb-dev libxrandr-dev libwayland-dev libcairo2-dev libegl1-mesa-dev libgbm-dev
           sudo python3 -m pip install --upgrade setuptools
           sudo python3 -m pip install meson ninja
 
@@ -66,7 +71,11 @@ jobs:
           echo "CC=$(brew --prefix llvm@20)/bin/clang" >> $GITHUB_ENV
           echo "CXX=$(brew --prefix llvm@20)/bin/clang++" >> $GITHUB_ENV
 
-      - run: |
+      - if: startsWith(matrix.os.system, 'nixos')
+        run: |
+          nix build .#${{ matrix.target }}
+      - if: !startsWith(matrix.os.system, 'nixos')
+        run: |
           meson setup build ${{ matrix.setup_options }} --buildtype=${{ matrix.build_type }}
           meson compile -C build ${{ matrix.compile_options }} ${{ matrix.target }}
       - if: matrix.run != ''

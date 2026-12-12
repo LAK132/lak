@@ -26,8 +26,8 @@ int main()
 	      .build_type    = build_type_t::debug_optimised,
 	    }},
 	    .target = "lak_test"s,
-	    .run    = "build/lak_test --help ; "
-	              "build/lak_test --testall"s,
+	    .run    = "lak_test --help ; "
+	              "lak_test --testall"s,
 	  },
 	};
 
@@ -53,8 +53,8 @@ int main()
 	                    meson_option("lak_enable_imgui", {"true"}),
 	                  .build_type = build_type_t::debug_optimised}},
 	      .target = "lak_test"s,
-	      .run    = "build/lak_test --help ; "
-	                "build/lak_test --testall"s,
+	      .run    = "lak_test --help ; "
+	                "lak_test --testall"s,
 	    },
 	    {
 	      // test building with cobalt
@@ -96,8 +96,8 @@ int main()
 	           .build_type = build_type_t::debug_optimised},
 	        },
 	      .target = "lak_test"s,
-	      .run    = "build/lak_test --help ; "
-	                "build/lak_test --testall"s,
+	      .run    = "lak_test --help ; "
+	                "lak_test --testall"s,
 	    },
 	    {
 	      // test building with cobalt
@@ -117,19 +117,52 @@ int main()
 	  } +
 	  common_targets;
 	for (auto &t : windows_targets)
+	{
 		for (auto &s : t.setups) s.setup_options += " --vsenv"s;
+		t.run = "( cd build ; "s + t.run + " )"s;
+	}
 
 	std::vector<target_t> windows_x86_targets = common_targets;
+	for (auto &t : windows_x86_targets) t.run = "( cd build ; "s + t.run + " )"s;
 
 	std::vector<target_t> ubuntu_targets = native_targets;
 	for (auto &t : ubuntu_targets)
+	{
 		for (auto &s : t.setups) s.build_type = build_type_t::debug;
+		t.run = "( cd build ; "s + t.run + " )"s;
+	}
 
 	std::vector<target_t> ubuntu_x86_targets = common_targets;
 	for (auto &t : ubuntu_x86_targets)
+	{
 		for (auto &s : t.setups) s.build_type = build_type_t::debug;
+		t.run = "( cd build ; "s + t.run + " )"s;
+	}
 
 	std::vector<target_t> macos_targets = native_targets;
+	for (auto &t : macos_targets) t.run = "( cd build ; "s + t.run + " )"s;
+
+	std::vector<target_t> nix_targets = std::vector<target_t>{
+	  {
+	    .setups = {{
+	      .setup_options = {},
+	      .build_type    = build_type_t::plain,
+	    }},
+	    .target = "lak"s,
+	    .run    = "lak_test --help ; "
+	              "lak_test --testall"s,
+	  },
+	  {
+	    .setups = {{
+	      .setup_options = {},
+	      .build_type    = build_type_t::plain,
+	    }},
+	    .target = "lak-windows-x86_64"s,
+	    .run    = "wine lak_test.exe --help ; "
+	              "wine lak_test.exe --testall"s,
+	  },
+	};
+	for (auto &t : nix_targets) t.run = "( cd result/bin ; "s + t.run + " )"s;
 
 	std::vector<matrix_entry_t> entries = {
 	  // --- x64 ---
@@ -148,6 +181,12 @@ int main()
 	  {
 	    .os = {.runner = macos_intel_runner, .system = "macos"s, .arch = "x64"s},
 	    .targets = macos_targets,
+	  },
+	  {
+	    .os      = {.runner = ubuntu_intel_runner,
+	                .system = nixos_runner,
+	                .arch   = "x64"s},
+	    .targets = nix_targets,
 	  },
 
 	  // --- arm64 ---
