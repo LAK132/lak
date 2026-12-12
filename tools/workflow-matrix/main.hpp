@@ -153,7 +153,7 @@ struct matrix_entry_t
 			{
 				strm << "{";
 				strm << e.host;
-				strm << "name:\"" << e.host.name << "-" << s.name << "\",";
+				strm << "name:\"" << e.host.name << " " << s.name << "\",";
 				strm << "setup_options:\"" << s.setup_options << "\",";
 				strm << "compile_options:\"" << s.compile_options << "\",";
 				strm << "build_type:\"" << build_type_string(s.build_type) << "\",";
