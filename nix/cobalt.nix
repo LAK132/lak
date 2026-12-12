@@ -8,7 +8,13 @@
 let
 	cobaltCacheDir = "External/Cache";
 
-	cobaltWrap = meson2nix.fetchWrap ./../. "Cobalt";
+	cobaltWrapBase = meson2nix.fetchWrap ./../. "Cobalt";
+	cobaltWrap = if stdenv.hostPlatform.isMinGW
+		then meson2nix.wrapApplyDiffs cobaltWrapBase [
+			./../subprojects/packagefiles/cobalt/0001-Don-t-cross-compile-Direct3D12-renderer.patch
+			./../subprojects/packagefiles/cobalt/0002-Don-t-cross-compile-PDBs.patch
+		]
+		else cobaltWrapBase;
 
 	cobaltDep = name: src: { name = name; src = src; };
 	symlinkCobaltDep = w: meson2nix.symlinkWrap "$out/${cobaltCacheDir}" w;
@@ -154,7 +160,7 @@ let
 			url = "https://sdk.lunarg.com/sdk/download/1.4.341.0/mac/vulkan_sdk.zip";
 			hash = "sha256-O4r399t0tL2gLckVA87CiKtwrr/ic/+Yu4zrq/BLGW4=";
 		})
-	] ++ pkgs.lib.optionals stdenv.hostPlatform.isWindows [
+	] ++ pkgs.lib.optionals (stdenv.hostPlatform.isWindows && !stdenv.hostPlatform.isMinGW) [
 		# Direct3D12 Libraries
 		(cobaltDepFromGitHubPatched "PixEvents" {
 			owner = "Microsoft";

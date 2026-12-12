@@ -92,6 +92,14 @@ let
 			name = name;
 			src = src;
 		};
+	wrapApplyDiffs = wrap: patches: {
+		name = wrap.name;
+		src = pkgs.applyPatches {
+			name = "patched-${wrap.name}";
+			src = wrap.src;
+			patches = patches;
+		};
+	};
 	symlinkWrap = d: w: ''
 		ln -s "${w.src}" "${d}/${w.name}"
 	'';
@@ -152,6 +160,7 @@ in
 	inherit
 		readWrap
 		fetchWrap
+		wrapApplyDiffs
 		symlinkWrap
 		symlinkSubproject
 

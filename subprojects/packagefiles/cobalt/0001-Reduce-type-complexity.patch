@@ -1,0 +1,505 @@
+From f73a20377063b55065c6d4adea7c5320a6282da2 Mon Sep 17 00:00:00 2001
+From: LAK132 <lakridesagain@gmail.com>
+Date: Fri, 11 Dec 2026 02:24:54 +1030
+Subject: [PATCH] Reduce type complexity
+
+---
+ .../TextureFormatConversion/ImageConversion.h |  66 ++---
+ .../ImageConversion.inl                       | 257 ++++++++----------
+ .../ImageConversionTypes.h                    |   1 +
+ 3 files changed, 128 insertions(+), 196 deletions(-)
+
+diff --git a/Libraries/Internal/TextureFormatConversion/ImageConversion.h b/Libraries/Internal/TextureFormatConversion/ImageConversion.h
+index a8854b5..80bb6a7 100644
+--- a/Libraries/Internal/TextureFormatConversion/ImageConversion.h
++++ b/Libraries/Internal/TextureFormatConversion/ImageConversion.h
+@@ -38,38 +38,8 @@ public:
+ 	static inline void SwizzleAndConvertPixelFormat(const SourceType& sourceData, TargetType& targetData);
+ 
+ 	// Element count conversion
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 1>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 1>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 1>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 2>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 1>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 3>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 1>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 4>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 2>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 1>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 2>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 2>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 2>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 3>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 2>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 4>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 3>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 1>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 3>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 2>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 3>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 3>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 3>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 4>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 4>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 1>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 4>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 2>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 4>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 3>& targetData);
+-	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
+-	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 4>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 4>& targetData);
++	template<class SourceElementType, size_t SourceSize, class TargetElementType, size_t TargetSize, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false, size_t SourceIndex0 = 0, size_t SourceIndex1 = 1, size_t SourceIndex2 = 2, size_t SourceIndex3 = 3, size_t TargetIndex0 = 0, size_t TargetIndex1 = 1, size_t TargetIndex2 = 2, size_t TargetIndex3 = 3>
++	static inline void ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, SourceSize>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, TargetSize>& targetData);
+ 
+ 	// Sparse element count conversion
+ 	template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha = false, bool ElementThreeIsAlpha = false, bool ElementTwoIsAlpha = false>
+@@ -84,37 +54,37 @@ public:
+ 	static inline void ConvertElementFormat(ImageConversionTypes::UInt32 sourceElement, ImageConversionTypes::UNorm32& targetElement);
+ 	template<class MatchingType>
+ 	static inline void ConvertElementFormat(MatchingType sourceElement, MatchingType& targetElement);
+-	template<class SourceSignedIntegralType, class TargetSignedIntegralType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_integral<TargetSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_signed<SourceSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_signed<TargetSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::integral_constant<bool, !std::is_same<SourceSignedIntegralType, TargetSignedIntegralType>::value>::value, int>::type = 0>
++	template<class SourceSignedIntegralType, class TargetSignedIntegralType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value && std::is_integral<TargetSignedIntegralType>::value && std::is_signed<SourceSignedIntegralType>::value && std::is_signed<TargetSignedIntegralType>::value && std::integral_constant<bool, !std::is_same<SourceSignedIntegralType, TargetSignedIntegralType>::value>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceSignedIntegralType sourceElement, TargetSignedIntegralType& targetElement);
+-	template<class SourceUnsignedIntegralType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_integral<TargetUnsignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value, int>::type = 0, typename std::enable_if<std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type = 0, typename std::enable_if<std::integral_constant<bool, !std::is_same<SourceUnsignedIntegralType, TargetUnsignedIntegralType>::value>::value, int>::type = 0>
++	template<class SourceUnsignedIntegralType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value && std::is_integral<TargetUnsignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value && std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value && std::integral_constant<bool, !std::is_same<SourceUnsignedIntegralType, TargetUnsignedIntegralType>::value>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceUnsignedIntegralType sourceElement, TargetUnsignedIntegralType& targetElement);
+-	template<class SourceSignedIntegralType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_integral<TargetUnsignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_signed<SourceSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type = 0>
++	template<class SourceSignedIntegralType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value && std::is_integral<TargetUnsignedIntegralType>::value && std::is_signed<SourceSignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceSignedIntegralType sourceElement, TargetUnsignedIntegralType& targetElement);
+-	template<class SourceUnsignedIntegralType, class TargetSignedIntegralType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_integral<TargetSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value, int>::type = 0, typename std::enable_if<std::is_signed<TargetSignedIntegralType>::value, int>::type = 0>
++	template<class SourceUnsignedIntegralType, class TargetSignedIntegralType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value && std::is_integral<TargetSignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value && std::is_signed<TargetSignedIntegralType>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceUnsignedIntegralType sourceElement, TargetSignedIntegralType& targetElement);
+-	template<class SourceFloatingPointType, class TargetFloatingPointType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value, int>::type = 0, typename std::enable_if<std::is_floating_point<TargetFloatingPointType>::value, int>::type = 0, typename std::enable_if<std::integral_constant<bool, !std::is_same<SourceFloatingPointType, TargetFloatingPointType>::value>::value, int>::type = 0>
++	template<class SourceFloatingPointType, class TargetFloatingPointType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value && std::is_floating_point<TargetFloatingPointType>::value && std::integral_constant<bool, !std::is_same<SourceFloatingPointType, TargetFloatingPointType>::value>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceFloatingPointType sourceElement, TargetFloatingPointType& targetElement);
+-	template<class SourceNonNativeType, class TargetNonNativeType, typename std::enable_if<std::is_class<SourceNonNativeType>::value, int>::type = 0, typename std::enable_if<std::is_class<TargetNonNativeType>::value, int>::type = 0, typename std::enable_if<std::integral_constant<bool, !std::is_same<SourceNonNativeType, TargetNonNativeType>::value>::value, int>::type = 0>
++	template<class SourceNonNativeType, class TargetNonNativeType, typename std::enable_if<std::is_class<SourceNonNativeType>::value && std::is_class<TargetNonNativeType>::value && std::integral_constant<bool, !std::is_same<SourceNonNativeType, TargetNonNativeType>::value>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceNonNativeType sourceElement, TargetNonNativeType& targetElement);
+-	template<class SourceSignedIntegralType, class TargetFloatingPointType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_signed<SourceSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_floating_point<TargetFloatingPointType>::value, int>::type = 0>
++	template<class SourceSignedIntegralType, class TargetFloatingPointType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value && std::is_signed<SourceSignedIntegralType>::value && std::is_floating_point<TargetFloatingPointType>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceSignedIntegralType sourceElement, TargetFloatingPointType& targetElement);
+-	template<class SourceUnsignedIntegralType, class TargetFloatingPointType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value, int>::type = 0, typename std::enable_if<std::is_floating_point<TargetFloatingPointType>::value, int>::type = 0>
++	template<class SourceUnsignedIntegralType, class TargetFloatingPointType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value && std::is_floating_point<TargetFloatingPointType>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceUnsignedIntegralType sourceElement, TargetFloatingPointType& targetElement);
+-	template<class SourceSignedIntegralType, class TargetNonNativeType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_signed<SourceSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_class<TargetNonNativeType>::value, int>::type = 0>
++	template<class SourceSignedIntegralType, class TargetNonNativeType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value && std::is_signed<SourceSignedIntegralType>::value && std::is_class<TargetNonNativeType>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceSignedIntegralType sourceElement, TargetNonNativeType& targetElement);
+-	template<class SourceUnsignedIntegralType, class TargetNonNativeType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value, int>::type = 0, typename std::enable_if<std::is_class<TargetNonNativeType>::value, int>::type = 0>
++	template<class SourceUnsignedIntegralType, class TargetNonNativeType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value && std::is_class<TargetNonNativeType>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceUnsignedIntegralType sourceElement, TargetNonNativeType& targetElement);
+-	template<class SourceFloatingPointType, class TargetSignedIntegralType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value, int>::type = 0, typename std::enable_if<std::is_integral<TargetSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_signed<TargetSignedIntegralType>::value, int>::type = 0>
++	template<class SourceFloatingPointType, class TargetSignedIntegralType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value && std::is_integral<TargetSignedIntegralType>::value && std::is_signed<TargetSignedIntegralType>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceFloatingPointType sourceElement, TargetSignedIntegralType& targetElement);
+-	template<class SourceFloatingPointType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value, int>::type = 0, typename std::enable_if<std::is_integral<TargetUnsignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type = 0>
++	template<class SourceFloatingPointType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value && std::is_integral<TargetUnsignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceFloatingPointType sourceElement, TargetUnsignedIntegralType& targetElement);
+-	template<class SourceFloatingPointType, class TargetNonNativeType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value, int>::type = 0, typename std::enable_if<std::is_class<TargetNonNativeType>::value, int>::type = 0>
++	template<class SourceFloatingPointType, class TargetNonNativeType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value && std::is_class<TargetNonNativeType>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceFloatingPointType sourceElement, TargetNonNativeType& targetElement);
+-	template<class SourceNonNativeType, class TargetSignedIntegralType, typename std::enable_if<std::is_class<SourceNonNativeType>::value, int>::type = 0, typename std::enable_if<std::is_integral<TargetSignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::is_signed<TargetSignedIntegralType>::value, int>::type = 0>
++	template<class SourceNonNativeType, class TargetSignedIntegralType, typename std::enable_if<std::is_class<SourceNonNativeType>::value && std::is_integral<TargetSignedIntegralType>::value && std::is_signed<TargetSignedIntegralType>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceNonNativeType sourceElement, TargetSignedIntegralType& targetElement);
+-	template<class SourceNonNativeType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_class<SourceNonNativeType>::value, int>::type = 0, typename std::enable_if<std::is_integral<TargetUnsignedIntegralType>::value, int>::type = 0, typename std::enable_if<std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type = 0>
++	template<class SourceNonNativeType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_class<SourceNonNativeType>::value && std::is_integral<TargetUnsignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceNonNativeType sourceElement, TargetUnsignedIntegralType& targetElement);
+-	template<class SourceNonNativeType, class TargetFloatingPointType, typename std::enable_if<std::is_class<SourceNonNativeType>::value, int>::type = 0, typename std::enable_if<std::is_floating_point<TargetFloatingPointType>::value, int>::type = 0>
++	template<class SourceNonNativeType, class TargetFloatingPointType, typename std::enable_if<std::is_class<SourceNonNativeType>::value && std::is_floating_point<TargetFloatingPointType>::value, int>::type = 0>
+ 	static inline void ConvertElementFormat(SourceNonNativeType sourceElement, TargetFloatingPointType& targetElement);
+ 
+ private:
+diff --git a/Libraries/Internal/TextureFormatConversion/ImageConversion.inl b/Libraries/Internal/TextureFormatConversion/ImageConversion.inl
+index fcc8f20..12b7861 100644
+--- a/Libraries/Internal/TextureFormatConversion/ImageConversion.inl
++++ b/Libraries/Internal/TextureFormatConversion/ImageConversion.inl
+@@ -124,7 +124,7 @@ void ImageConversion::SwizzleAndConvertPixelFormat(const SourceType& sourceData,
+ // the following code when running either clang tidy or the Visual Studio analyzer.
+ #ifndef __clang_analyzer__
+ #ifndef _PREFAST_
+-	ConvertPixelFormat<typename SourceType::ElementType, typename TargetType::ElementType, VectorElementIsAlpha3<TargetType>::value, VectorElementIsAlpha2<TargetType>::value, VectorElementIsAlpha1<TargetType>::value, VectorIndexElement0<SourceType>::value, VectorIndexElement1<SourceType>::value, VectorIndexElement2<SourceType>::value, VectorIndexElement3<SourceType>::value, VectorIndexElement0<TargetType>::value, VectorIndexElement1<TargetType>::value, VectorIndexElement2<TargetType>::value, VectorIndexElement3<TargetType>::value>(sourceData, targetData);
++	ConvertPixelFormat<typename SourceType::ElementType, SourceType::Size, typename TargetType::ElementType, TargetType::Size, VectorElementIsAlpha3<TargetType>::value, VectorElementIsAlpha2<TargetType>::value, VectorElementIsAlpha1<TargetType>::value, VectorIndexElement0<SourceType>::value, VectorIndexElement1<SourceType>::value, VectorIndexElement2<SourceType>::value, VectorIndexElement3<SourceType>::value, VectorIndexElement0<TargetType>::value, VectorIndexElement1<TargetType>::value, VectorIndexElement2<TargetType>::value, VectorIndexElement3<TargetType>::value>(sourceData, targetData);
+ #endif
+ #endif
+ }
+@@ -132,139 +132,100 @@ void ImageConversion::SwizzleAndConvertPixelFormat(const SourceType& sourceData,
+ //----------------------------------------------------------------------------------------
+ // Element count conversion
+ //----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 1>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 1>& targetData)
++template<class SourceElementType, size_t SourceSize, class TargetElementType, size_t TargetSize, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
++void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, SourceSize>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, TargetSize>& targetData)
+ {
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 1>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 2>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-	targetData.data[TargetIndex1] = (ElementTwoIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 1>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 3>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-	targetData.data[TargetIndex1] = (ElementTwoIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
+-	targetData.data[TargetIndex2] = (ElementThreeIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 1>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 4>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-	targetData.data[TargetIndex1] = (ElementTwoIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
+-	targetData.data[TargetIndex2] = (ElementThreeIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
+-	targetData.data[TargetIndex3] = (ElementFourIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 2>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 1>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 2>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 2>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-	ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 2>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 3>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-	ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
+-	targetData.data[TargetIndex2] = (ElementThreeIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 2>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 4>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-	ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
+-	targetData.data[TargetIndex2] = (ElementThreeIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
+-	targetData.data[TargetIndex3] = (ElementFourIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
+-}
++	static_assert(SourceSize >= 1 && SourceSize <= 4, "SourceSize out of range");
++	static_assert(TargetSize >= 1 && TargetSize <= 4, "TargetSize out of range");
+ 
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 3>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 1>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 3>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 2>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-	ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 3>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 3>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-	ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
+-	ConvertElementFormat(sourceData.data[SourceIndex2], targetData.data[TargetIndex2]);
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 3>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 4>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-	ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
+-	ConvertElementFormat(sourceData.data[SourceIndex2], targetData.data[TargetIndex2]);
+-	targetData.data[TargetIndex3] = (ElementFourIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 4>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 1>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 4>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 2>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-	ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 4>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 3>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-	ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
+-	ConvertElementFormat(sourceData.data[SourceIndex2], targetData.data[TargetIndex2]);
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceElementType, class TargetElementType, bool ElementFourIsAlpha, bool ElementThreeIsAlpha, bool ElementTwoIsAlpha, size_t SourceIndex0, size_t SourceIndex1, size_t SourceIndex2, size_t SourceIndex3, size_t TargetIndex0, size_t TargetIndex1, size_t TargetIndex2, size_t TargetIndex3>
+-void ImageConversion::ConvertPixelFormat(const ImageConversionTypes::BasicVector<SourceElementType, 4>& sourceData, ImageConversionTypes::BasicVector<TargetElementType, 4>& targetData)
+-{
+-	ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
+-	ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
+-	ConvertElementFormat(sourceData.data[SourceIndex2], targetData.data[TargetIndex2]);
+-	ConvertElementFormat(sourceData.data[SourceIndex3], targetData.data[TargetIndex3]);
++	if constexpr (SourceSize == 1 && TargetSize == 1)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++	}
++	else if constexpr (SourceSize == 1 && TargetSize == 2)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++		targetData.data[TargetIndex1] = (ElementTwoIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
++	}
++	else if constexpr (SourceSize == 1 && TargetSize == 3)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++		targetData.data[TargetIndex1] = (ElementTwoIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
++		targetData.data[TargetIndex2] = (ElementThreeIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
++	}
++	else if constexpr (SourceSize == 1 && TargetSize == 4)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++		targetData.data[TargetIndex1] = (ElementTwoIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
++		targetData.data[TargetIndex2] = (ElementThreeIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
++		targetData.data[TargetIndex3] = (ElementFourIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
++	}
++	else if constexpr (SourceSize == 2 && TargetSize == 1)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++	}
++	else if constexpr (SourceSize == 2 && TargetSize == 2)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++		ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
++	}
++	else if constexpr (SourceSize == 2 && TargetSize == 3)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++		ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
++		targetData.data[TargetIndex2] = (ElementThreeIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
++	}
++	else if constexpr (SourceSize == 2 && TargetSize == 4)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++		ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
++		targetData.data[TargetIndex2] = (ElementThreeIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
++		targetData.data[TargetIndex3] = (ElementFourIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
++	}
++	else if constexpr (SourceSize == 3 && TargetSize == 1)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++	}
++	else if constexpr (SourceSize == 3 && TargetSize == 2)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++		ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
++	}
++	else if constexpr (SourceSize == 3 && TargetSize == 3)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++		ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
++		ConvertElementFormat(sourceData.data[SourceIndex2], targetData.data[TargetIndex2]);
++	}
++	else if constexpr (SourceSize == 3 && TargetSize == 4)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++		ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
++		ConvertElementFormat(sourceData.data[SourceIndex2], targetData.data[TargetIndex2]);
++		targetData.data[TargetIndex3] = (ElementFourIsAlpha ? ImageConversion::GetDefaultAlphaValue<TargetElementType>() : ImageConversion::GetDefaultZeroValue<TargetElementType>());
++	}
++	else if constexpr (SourceSize == 4 && TargetSize == 1)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++	}
++	else if constexpr (SourceSize == 4 && TargetSize == 2)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++		ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
++	}
++	else if constexpr (SourceSize == 4 && TargetSize == 3)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++		ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
++		ConvertElementFormat(sourceData.data[SourceIndex2], targetData.data[TargetIndex2]);
++	}
++	else if constexpr (SourceSize == 4 && TargetSize == 4)
++	{
++		ConvertElementFormat(sourceData.data[SourceIndex0], targetData.data[TargetIndex0]);
++		ConvertElementFormat(sourceData.data[SourceIndex1], targetData.data[TargetIndex1]);
++		ConvertElementFormat(sourceData.data[SourceIndex2], targetData.data[TargetIndex2]);
++		ConvertElementFormat(sourceData.data[SourceIndex3], targetData.data[TargetIndex3]);
++	}
+ }
+ 
+ //----------------------------------------------------------------------------------------
+@@ -335,42 +296,42 @@ void ImageConversion::ConvertElementFormat(MatchingType sourceElement, MatchingT
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceSignedIntegralType, class TargetSignedIntegralType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value, int>::type, typename std::enable_if<std::is_integral<TargetSignedIntegralType>::value, int>::type, typename std::enable_if<std::is_signed<SourceSignedIntegralType>::value, int>::type, typename std::enable_if<std::is_signed<TargetSignedIntegralType>::value, int>::type, typename std::enable_if<std::integral_constant<bool, !std::is_same<SourceSignedIntegralType, TargetSignedIntegralType>::value>::value, int>::type>
++template<class SourceSignedIntegralType, class TargetSignedIntegralType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value && std::is_integral<TargetSignedIntegralType>::value && std::is_signed<SourceSignedIntegralType>::value && std::is_signed<TargetSignedIntegralType>::value && std::integral_constant<bool, !std::is_same<SourceSignedIntegralType, TargetSignedIntegralType>::value>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceSignedIntegralType sourceElement, TargetSignedIntegralType& targetElement)
+ {
+ 	targetElement = static_cast<TargetSignedIntegralType>(std::max(std::min(static_cast<long long>(std::numeric_limits<TargetSignedIntegralType>::max()), static_cast<long long>(sourceElement)), static_cast<long long>(std::numeric_limits<TargetSignedIntegralType>::min())));
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceUnsignedIntegralType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value, int>::type, typename std::enable_if<std::is_integral<TargetUnsignedIntegralType>::value, int>::type, typename std::enable_if<std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value, int>::type, typename std::enable_if<std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type, typename std::enable_if<std::integral_constant<bool, !std::is_same<SourceUnsignedIntegralType, TargetUnsignedIntegralType>::value>::value, int>::type>
++template<class SourceUnsignedIntegralType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value && std::is_integral<TargetUnsignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value && std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value && std::integral_constant<bool, !std::is_same<SourceUnsignedIntegralType, TargetUnsignedIntegralType>::value>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceUnsignedIntegralType sourceElement, TargetUnsignedIntegralType& targetElement)
+ {
+ 	targetElement = static_cast<TargetUnsignedIntegralType>(std::min(static_cast<long long>(std::numeric_limits<TargetUnsignedIntegralType>::max()), static_cast<long long>(sourceElement)));
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceSignedIntegralType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value, int>::type, typename std::enable_if<std::is_integral<TargetUnsignedIntegralType>::value, int>::type, typename std::enable_if<std::is_signed<SourceSignedIntegralType>::value, int>::type, typename std::enable_if<std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type>
++template<class SourceSignedIntegralType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value && std::is_integral<TargetUnsignedIntegralType>::value && std::is_signed<SourceSignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceSignedIntegralType sourceElement, TargetUnsignedIntegralType& targetElement)
+ {
+ 	targetElement = static_cast<TargetUnsignedIntegralType>(std::max(std::min(static_cast<long long>(std::numeric_limits<TargetUnsignedIntegralType>::max()), static_cast<long long>(sourceElement)), static_cast<long long>(0)));
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceUnsignedIntegralType, class TargetSignedIntegralType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value, int>::type, typename std::enable_if<std::is_integral<TargetSignedIntegralType>::value, int>::type, typename std::enable_if<std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value, int>::type, typename std::enable_if<std::is_signed<TargetSignedIntegralType>::value, int>::type>
++template<class SourceUnsignedIntegralType, class TargetSignedIntegralType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value && std::is_integral<TargetSignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value && std::is_signed<TargetSignedIntegralType>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceUnsignedIntegralType sourceElement, TargetSignedIntegralType& targetElement)
+ {
+ 	targetElement = static_cast<TargetSignedIntegralType>(std::min(static_cast<long long>(std::numeric_limits<TargetSignedIntegralType>::max()), static_cast<long long>(sourceElement)));
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceFloatingPointType, class TargetFloatingPointType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value, int>::type, typename std::enable_if<std::is_floating_point<TargetFloatingPointType>::value, int>::type, typename std::enable_if<std::integral_constant<bool, !std::is_same<SourceFloatingPointType, TargetFloatingPointType>::value>::value, int>::type>
++template<class SourceFloatingPointType, class TargetFloatingPointType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value && std::is_floating_point<TargetFloatingPointType>::value && std::integral_constant<bool, !std::is_same<SourceFloatingPointType, TargetFloatingPointType>::value>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceFloatingPointType sourceElement, TargetFloatingPointType& targetElement)
+ {
+ 	targetElement = static_cast<TargetFloatingPointType>(sourceElement);
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceNonNativeType, class TargetNonNativeType, typename std::enable_if<std::is_class<SourceNonNativeType>::value, int>::type, typename std::enable_if<std::is_class<TargetNonNativeType>::value, int>::type, typename std::enable_if<std::integral_constant<bool, !std::is_same<SourceNonNativeType, TargetNonNativeType>::value>::value, int>::type>
++template<class SourceNonNativeType, class TargetNonNativeType, typename std::enable_if<std::is_class<SourceNonNativeType>::value && std::is_class<TargetNonNativeType>::value && std::integral_constant<bool, !std::is_same<SourceNonNativeType, TargetNonNativeType>::value>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceNonNativeType sourceElement, TargetNonNativeType& targetElement)
+ {
+ 	ImageConversionTypes::Float64 sourceElementAsDouble;
+@@ -379,21 +340,21 @@ void ImageConversion::ConvertElementFormat(SourceNonNativeType sourceElement, Ta
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceSignedIntegralType, class TargetFloatingPointType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value, int>::type, typename std::enable_if<std::is_signed<SourceSignedIntegralType>::value, int>::type, typename std::enable_if<std::is_floating_point<TargetFloatingPointType>::value, int>::type>
++template<class SourceSignedIntegralType, class TargetFloatingPointType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value && std::is_signed<SourceSignedIntegralType>::value && std::is_floating_point<TargetFloatingPointType>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceSignedIntegralType sourceElement, TargetFloatingPointType& targetElement)
+ {
+ 	targetElement = static_cast<TargetFloatingPointType>(static_cast<double>(sourceElement) / (sourceElement < 0 ? -static_cast<double>(std::numeric_limits<SourceSignedIntegralType>::min()) : static_cast<double>(std::numeric_limits<SourceSignedIntegralType>::max())));
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceUnsignedIntegralType, class TargetFloatingPointType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value, int>::type, typename std::enable_if<std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value, int>::type, typename std::enable_if<std::is_floating_point<TargetFloatingPointType>::value, int>::type>
++template<class SourceUnsignedIntegralType, class TargetFloatingPointType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value && std::is_floating_point<TargetFloatingPointType>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceUnsignedIntegralType sourceElement, TargetFloatingPointType& targetElement)
+ {
+ 	targetElement = static_cast<TargetFloatingPointType>(static_cast<double>(sourceElement) / static_cast<double>(std::numeric_limits<SourceUnsignedIntegralType>::max()));
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceSignedIntegralType, class TargetNonNativeType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value, int>::type, typename std::enable_if<std::is_signed<SourceSignedIntegralType>::value, int>::type, typename std::enable_if<std::is_class<TargetNonNativeType>::value, int>::type>
++template<class SourceSignedIntegralType, class TargetNonNativeType, typename std::enable_if<std::is_integral<SourceSignedIntegralType>::value && std::is_signed<SourceSignedIntegralType>::value && std::is_class<TargetNonNativeType>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceSignedIntegralType sourceElement, TargetNonNativeType& targetElement)
+ {
+ 	ImageConversionTypes::Float64 sourceElementAsDouble;
+@@ -402,7 +363,7 @@ void ImageConversion::ConvertElementFormat(SourceSignedIntegralType sourceElemen
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceUnsignedIntegralType, class TargetNonNativeType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value, int>::type, typename std::enable_if<std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value, int>::type, typename std::enable_if<std::is_class<TargetNonNativeType>::value, int>::type>
++template<class SourceUnsignedIntegralType, class TargetNonNativeType, typename std::enable_if<std::is_integral<SourceUnsignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<SourceUnsignedIntegralType>::value>::value && std::is_class<TargetNonNativeType>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceUnsignedIntegralType sourceElement, TargetNonNativeType& targetElement)
+ {
+ 	ImageConversionTypes::Float64 sourceElementAsDouble;
+@@ -411,21 +372,21 @@ void ImageConversion::ConvertElementFormat(SourceUnsignedIntegralType sourceElem
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceFloatingPointType, class TargetSignedIntegralType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value, int>::type, typename std::enable_if<std::is_integral<TargetSignedIntegralType>::value, int>::type, typename std::enable_if<std::is_signed<TargetSignedIntegralType>::value, int>::type>
++template<class SourceFloatingPointType, class TargetSignedIntegralType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value && std::is_integral<TargetSignedIntegralType>::value && std::is_signed<TargetSignedIntegralType>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceFloatingPointType sourceElement, TargetSignedIntegralType& targetElement)
+ {
+ 	targetElement = static_cast<TargetSignedIntegralType>(std::round(std::max(std::min(static_cast<double>(sourceElement), 1.0), -1.0) * (sourceElement < 0 ? -static_cast<double>(std::numeric_limits<TargetSignedIntegralType>::min()) : static_cast<double>(std::numeric_limits<TargetSignedIntegralType>::max()))));
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceFloatingPointType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value, int>::type, typename std::enable_if<std::is_integral<TargetUnsignedIntegralType>::value, int>::type, typename std::enable_if<std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type>
++template<class SourceFloatingPointType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value && std::is_integral<TargetUnsignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceFloatingPointType sourceElement, TargetUnsignedIntegralType& targetElement)
+ {
+ 	targetElement = static_cast<TargetUnsignedIntegralType>(std::round(std::max(std::min(static_cast<double>(sourceElement), 1.0), 0.0) * static_cast<double>(std::numeric_limits<TargetUnsignedIntegralType>::max())));
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceFloatingPointType, class TargetNonNativeType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value, int>::type, typename std::enable_if<std::is_class<TargetNonNativeType>::value, int>::type>
++template<class SourceFloatingPointType, class TargetNonNativeType, typename std::enable_if<std::is_floating_point<SourceFloatingPointType>::value && std::is_class<TargetNonNativeType>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceFloatingPointType sourceElement, TargetNonNativeType& targetElement)
+ {
+ 	ImageConversionTypes::Float64 sourceElementAsDouble;
+@@ -434,7 +395,7 @@ void ImageConversion::ConvertElementFormat(SourceFloatingPointType sourceElement
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceNonNativeType, class TargetSignedIntegralType, typename std::enable_if<std::is_class<SourceNonNativeType>::value, int>::type, typename std::enable_if<std::is_integral<TargetSignedIntegralType>::value, int>::type, typename std::enable_if<std::is_signed<TargetSignedIntegralType>::value, int>::type>
++template<class SourceNonNativeType, class TargetSignedIntegralType, typename std::enable_if<std::is_class<SourceNonNativeType>::value && std::is_integral<TargetSignedIntegralType>::value && std::is_signed<TargetSignedIntegralType>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceNonNativeType sourceElement, TargetSignedIntegralType& targetElement)
+ {
+ 	ImageConversionTypes::Float64 sourceElementAsDouble;
+@@ -443,7 +404,7 @@ void ImageConversion::ConvertElementFormat(SourceNonNativeType sourceElement, Ta
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceNonNativeType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_class<SourceNonNativeType>::value, int>::type, typename std::enable_if<std::is_integral<TargetUnsignedIntegralType>::value, int>::type, typename std::enable_if<std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type>
++template<class SourceNonNativeType, class TargetUnsignedIntegralType, typename std::enable_if<std::is_class<SourceNonNativeType>::value && std::is_integral<TargetUnsignedIntegralType>::value && std::integral_constant<bool, !std::is_signed<TargetUnsignedIntegralType>::value>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceNonNativeType sourceElement, TargetUnsignedIntegralType& targetElement)
+ {
+ 	ImageConversionTypes::Float64 sourceElementAsDouble;
+@@ -452,7 +413,7 @@ void ImageConversion::ConvertElementFormat(SourceNonNativeType sourceElement, Ta
+ }
+ 
+ //----------------------------------------------------------------------------------------
+-template<class SourceNonNativeType, class TargetFloatingPointType, typename std::enable_if<std::is_class<SourceNonNativeType>::value, int>::type, typename std::enable_if<std::is_floating_point<TargetFloatingPointType>::value, int>::type>
++template<class SourceNonNativeType, class TargetFloatingPointType, typename std::enable_if<std::is_class<SourceNonNativeType>::value && std::is_floating_point<TargetFloatingPointType>::value, int>::type>
+ void ImageConversion::ConvertElementFormat(SourceNonNativeType sourceElement, TargetFloatingPointType& targetElement)
+ {
+ 	ImageConversionTypes::Float64 sourceElementAsDouble;
+diff --git a/Libraries/Internal/TextureFormatConversion/ImageConversionTypes.h b/Libraries/Internal/TextureFormatConversion/ImageConversionTypes.h
+index dc2450f..262a363 100644
+--- a/Libraries/Internal/TextureFormatConversion/ImageConversionTypes.h
++++ b/Libraries/Internal/TextureFormatConversion/ImageConversionTypes.h
+@@ -47,6 +47,7 @@ public:
+ 	{
+ 		T data[S];
+ 		using ElementType = T;
++		static constexpr size_t Size = S;
+ 	};
+ 
+ 	// Shorthand vector type names
+-- 
+2.56.1
+

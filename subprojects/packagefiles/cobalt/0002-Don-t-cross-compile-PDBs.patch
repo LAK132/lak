@@ -1,0 +1,177 @@
+From 215e37f6d293701d2e17bf2ad403c8f6e07438b8 Mon Sep 17 00:00:00 2001
+From: LAK132 <lakridesagain@gmail.com>
+Date: Fri, 11 Dec 2026 01:15:41 +1030
+Subject: [PATCH 2/2] Don't cross compile PDBs
+
+---
+ cmake/FileHelperFunctions.cmake | 126 --------------------------------
+ 1 file changed, 126 deletions(-)
+
+diff --git a/cmake/FileHelperFunctions.cmake b/cmake/FileHelperFunctions.cmake
+index 9ba7b07..abab848 100644
+--- a/cmake/FileHelperFunctions.cmake
++++ b/cmake/FileHelperFunctions.cmake
+@@ -222,27 +222,6 @@ function(cobalt_configure_sdk_install target)
+         OR _cobalt_target_type STREQUAL "MODULE_LIBRARY")
+         cobalt_split_debug_info("${target}" "${COBALT_SDK_LIB_DIR}")
+     endif()
+-
+-    # PDBs (MSVC): install next to the binaries.
+-    # Only valid for targets that produce linker-created artifacts
+-    # (executables, shared/libs, module libs). Skip static or header-only libraries.
+-    if(WIN32)
+-        if(_cobalt_target_type STREQUAL "EXECUTABLE")
+-            install(FILES
+-                "$<TARGET_PDB_FILE:${target}>"
+-                DESTINATION "${COBALT_SDK_BIN_DIR}"
+-                OPTIONAL
+-            )
+-        endif()
+-        if(_cobalt_target_type STREQUAL "SHARED_LIBRARY"
+-           OR _cobalt_target_type STREQUAL "MODULE_LIBRARY")
+-            install(FILES
+-                "$<TARGET_PDB_FILE:${target}>"
+-                DESTINATION "${COBALT_SDK_LIB_DIR}"
+-                OPTIONAL
+-            )
+-        endif()
+-    endif()
+ endfunction()
+ 
+ 
+@@ -367,20 +346,6 @@ function(cobalt_install_with_deps target rel_dest)
+     )
+     cobalt_split_debug_info("${target}" "${dest_dir}")
+ 
+-    # 2) Install the target's own PDB (if present)
+-    # Only valid for linker-produced binaries (not static libraries).
+-    if(WIN32)
+-        if(_target_type STREQUAL "EXECUTABLE"
+-           OR _target_type STREQUAL "SHARED_LIBRARY"
+-           OR _target_type STREQUAL "MODULE_LIBRARY")
+-            install(FILES
+-                "$<TARGET_PDB_FILE:${target}>"
+-                DESTINATION "${dest_dir}"
+-                OPTIONAL
+-            )
+-        endif()
+-    endif()
+-
+     # 3) Windows-only: runtime DLL dependencies + their PDBs if they are CMake targets
+     if(WIN32)
+         # 3a) Install all runtime DLLs this target depends on (CMake 3.21+)
+@@ -389,40 +354,6 @@ function(cobalt_install_with_deps target rel_dest)
+             DESTINATION "${dest_dir}"
+             OPTIONAL
+         )
+-
+-        # 3b) Try to install PDBs for linked CMake targets (static/imported/SHARED)
+-        get_target_property(_linked ${target} LINK_LIBRARIES)
+-
+-        if(_linked)
+-            foreach(dep IN LISTS _linked)
+-                # Skip generator expressions and link keywords
+-                if(dep STREQUAL "optimized" OR dep STREQUAL "debug" OR dep STREQUAL "general")
+-                    continue()
+-                endif()
+-                if(dep MATCHES "^\\$<")
+-                    continue()
+-                endif()
+-
+-                if(TARGET ${dep})
+-                    # Skip header-only / non-binary deps and static libraries (no linker PDB)
+-                    get_target_property(_dep_type "${dep}" TYPE)
+-                    if(_dep_type STREQUAL "INTERFACE_LIBRARY"
+-                       OR _dep_type STREQUAL "OBJECT_LIBRARY"
+-                       OR _dep_type STREQUAL "UTILITY"
+-                       OR _dep_type STREQUAL "STATIC_LIBRARY")
+-                        continue()
+-                    endif()
+-
+-                    install(FILES
+-                        "$<TARGET_PDB_FILE:${dep}>"
+-                        DESTINATION "${dest_dir}"
+-                        OPTIONAL
+-                    )
+-                    cobalt_split_debug_info("${dep}" "${dest_dir}")
+-                endif()
+-            endforeach()
+-        endif()
+-
+     # 4) Linux/macOS: install transitive shared-library deps (self-contained distribution)
+     else()
+         _cobalt_collect_transitive_shared_library_targets("${target}" _cobalt_shared_library_targets)
+@@ -489,24 +420,6 @@ function(cobalt_stage_deps target dest)
+     )
+ 
+ 
+-    #
+-    # 2) Copy the target's PDB (if any)
+-    #
+-    # Only valid for linker-produced binaries (not static libraries).
+-    if(WIN32)
+-        if(_target_type STREQUAL "EXECUTABLE"
+-           OR _target_type STREQUAL "SHARED_LIBRARY"
+-           OR _target_type STREQUAL "MODULE_LIBRARY")
+-            add_custom_command(TARGET "${target}" POST_BUILD
+-                COMMAND "${CMAKE_COMMAND}" -E make_directory "${full_dest}"
+-                COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+-                    "$<TARGET_PDB_FILE:${target}>" "${full_dest}"
+-                VERBATIM
+-            )
+-        endif()
+-    endif()
+-
+-
+     #
+     # 3) Windows-only: copy runtime DLL dependencies
+     #
+@@ -520,45 +433,6 @@ function(cobalt_stage_deps target dest)
+         )
+     endif()
+ 
+-
+-    #
+-    # 4) Try to copy PDBs for linked CMake targets (but skip header-only / non-binary deps)
+-    #
+-    if(WIN32)
+-        get_target_property(_linked "${target}" LINK_LIBRARIES)
+-
+-        if(_linked)
+-            foreach(dep IN LISTS _linked)
+-                # Skip link keywords and generator expressions
+-                if(dep STREQUAL "optimized" OR dep STREQUAL "debug" OR dep STREQUAL "general")
+-                    continue()
+-                endif()
+-                if(dep MATCHES "^\\$<")
+-                    continue()
+-                endif()
+-     
+-                if(TARGET "${dep}")
+-                    # Check the dependency's type; only binaries can have PDBs
+-                    get_target_property(_dep_type "${dep}" TYPE)
+-     
+-                    if(_dep_type STREQUAL "INTERFACE_LIBRARY"
+-                       OR _dep_type STREQUAL "UTILITY"
+-                       OR _dep_type STREQUAL "OBJECT_LIBRARY"
+-                       OR _dep_type STREQUAL "STATIC_LIBRARY")
+-                        # header-only / non-binary dep - nothing to copy
+-                        continue()
+-                    endif()
+-                    
+-                    add_custom_command(TARGET "${target}" POST_BUILD
+-                        COMMAND "${CMAKE_COMMAND}" -E make_directory "${full_dest}"
+-                        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+-                            "$<TARGET_PDB_FILE:${dep}>" "${full_dest}"
+-                    )
+-                endif()
+-            endforeach()
+-        endif()
+-    endif()
+-
+ endfunction()
+ 
+ 
+-- 
+2.56.1
+

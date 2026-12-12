@@ -1,13 +1,9 @@
 {
 	inputs = {
 		nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
-		lak-meson2nix = {
-			url = "github:LAK132/lak?ref=7ea9e59ccf9d0e8230467f2288caab686df49066";
-			inputs.nixpkgs.follows = "nixpkgs";
-		};
 	};
 
-	outputs = { self, nixpkgs, lak-meson2nix }:
+	outputs = { self, nixpkgs }:
 	let
 		lib = nixpkgs.lib;
 		forAllSystems = lib.genAttrs lib.platforms.linux;
@@ -15,11 +11,30 @@
 	{
 		packages = forAllSystems (system:
 		let
-			meson2nix = lak-meson2nix.packages.${system}.meson2nix;
+			meson2nix = nixpkgs.legacyPackages.${system}.callPackage ./nix/meson2nix.nix {};
 
-			options-windows =
+			default-options =
+				(meson2nix.makeBool "lak_enable_tests" true) //
+				(meson2nix.makeBool "lak_enable_examples" true) //
+				(meson2nix.makeBool "lak_enable_windowing" true) //
+				(meson2nix.makeCombo "lak_backend" "sdl3") //
+				(meson2nix.makeArray "lak_renderer" ["softrender" "opengl" "cobalt"]) //
+				(meson2nix.makeBool "lak_enable_glm" true) //
+				(meson2nix.makeBool "lak_enable_imgui" true) //
+				(meson2nix.makeBool "lak_enable_stb" true) //
+				(meson2nix.makeBool "lak_enable_stb_image" true) //
+				(meson2nix.makeBool "lak_enable_stb_image_write" true);
+
+			options-windows = default-options //
 				(meson2nix.makeCombo "lak_backend" "win32") //
-				(meson2nix.makeArray "cobalt_support" ["Win32"]);
+				(meson2nix.makeArray "cobalt_support" ["Win32"]) //
+				(meson2nix.makeArray "cobalt_renderer" [
+					"Direct3D11"
+					# "Direct3D12" # requires mc.exe
+					"OpenGL3"
+					"OpenGL4"
+					"Vulkan"
+				]);
 			static-windows-options = pkgs:
 			let
 				stdenv = pkgs.stdenv;
@@ -46,12 +61,10 @@
 						]) else [
 					]) else [
 				]));
-			options-linux =
-				(meson2nix.makeCombo "lak_backend" "sdl3") //
+			options-linux = default-options //
 				(meson2nix.makeArray "cobalt_support" ["Xlib" "XCB" "Wayland"]) //
 				(meson2nix.makeArray "cobalt_renderer" ["OpenGL3" "OpenGL4" "Vulkan"]);
-			options-darwin =
-				(meson2nix.makeCombo "lak_backend" "sdl3") //
+			options-darwin = default-options //
 				(meson2nix.makeArray "cobalt_support" ["AppKit"]) //
 				(meson2nix.makeArray "cobalt_renderer" ["OpenGL3" "Vulkan"]);
 

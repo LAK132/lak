@@ -1,0 +1,85 @@
+From 0a0d58c7fb5212a591121c8ce9b3f9477b364135 Mon Sep 17 00:00:00 2001
+From: LAK132 <lakridesagain@gmail.com>
+Date: Fri, 11 Dec 2026 00:37:11 +1030
+Subject: [PATCH] Don't cross compile Direct3D12 renderer
+
+---
+ Examples/SDLExample/CMakeLists.txt    | 1 -
+ External/CMakeLists.txt               | 3 ---
+ Renderers/CMakeLists.txt              | 1 -
+ Testing/AutomatedTests/CMakeLists.txt | 1 -
+ cmake/CobaltRendererConfig.cmake.in   | 2 --
+ 5 files changed, 8 deletions(-)
+
+diff --git a/Examples/SDLExample/CMakeLists.txt b/Examples/SDLExample/CMakeLists.txt
+index 62b0804..d4b4958 100644
+--- a/Examples/SDLExample/CMakeLists.txt
++++ b/Examples/SDLExample/CMakeLists.txt
+@@ -22,7 +22,6 @@ if (WIN32)
+     add_dependencies(
+         SDLExample
+         Cobalt::Direct3D11Renderer
+-        Cobalt::Direct3D12Renderer
+         Cobalt::OpenGL3Renderer
+         Cobalt::OpenGL4Renderer
+         Cobalt::VulkanRenderer
+diff --git a/External/CMakeLists.txt b/External/CMakeLists.txt
+index 4e9ee55..917bb62 100644
+--- a/External/CMakeLists.txt
++++ b/External/CMakeLists.txt
+@@ -16,9 +16,6 @@ endfunction()
+ # Load each required set of third party libraries
+ add_subdirectory(MathLibraries)
+ add_subdirectory(ShaderUtilities)
+-if (WIN32)
+-    add_subdirectory(Direct3D12Libraries)
+-endif()
+ add_subdirectory(OpenGLLibraries)
+ add_subdirectory(VulkanLibraries)
+ add_subdirectory(GeneralUtilityLibraries)
+diff --git a/Renderers/CMakeLists.txt b/Renderers/CMakeLists.txt
+index 24f31a2..c92503b 100644
+--- a/Renderers/CMakeLists.txt
++++ b/Renderers/CMakeLists.txt
+@@ -1,6 +1,5 @@
+ if (WIN32)
+     add_subdirectory(Direct3D11Renderer)
+-    add_subdirectory(Direct3D12Renderer)
+ endif()
+ add_subdirectory(OpenGLRenderer)
+ add_subdirectory(VulkanRenderer)
+diff --git a/Testing/AutomatedTests/CMakeLists.txt b/Testing/AutomatedTests/CMakeLists.txt
+index 2a2cfc4..183fa53 100644
+--- a/Testing/AutomatedTests/CMakeLists.txt
++++ b/Testing/AutomatedTests/CMakeLists.txt
+@@ -205,7 +205,6 @@ if (WIN32)
+     add_dependencies(
+         AutomatedTests
+         Cobalt::Direct3D11Renderer
+-        Cobalt::Direct3D12Renderer
+         Cobalt::OpenGL3Renderer
+         Cobalt::OpenGL4Renderer
+         Cobalt::VulkanRenderer
+diff --git a/cmake/CobaltRendererConfig.cmake.in b/cmake/CobaltRendererConfig.cmake.in
+index 98c7bff..313ef19 100644
+--- a/cmake/CobaltRendererConfig.cmake.in
++++ b/cmake/CobaltRendererConfig.cmake.in
+@@ -107,7 +107,6 @@ if(TARGET Cobalt::CobaltCBindingsStatic)
+ endif()
+ 
+ _cobalt_renderer_add_shared_library(Cobalt::Direct3D11Renderer Direct3D11Renderer)
+-_cobalt_renderer_add_shared_library(Cobalt::Direct3D12Renderer Direct3D12Renderer)
+ _cobalt_renderer_add_shared_library(Cobalt::OpenGL3Renderer OpenGL3Renderer)
+ _cobalt_renderer_add_shared_library(Cobalt::OpenGL4Renderer OpenGL4Renderer)
+ _cobalt_renderer_add_shared_library(Cobalt::VulkanRenderer VulkanRenderer)
+@@ -121,7 +120,6 @@ foreach(_target IN ITEMS
+     Cobalt::CobaltCBindings
+     Cobalt::CobaltCBindingsStatic
+     Cobalt::Direct3D11Renderer
+-    Cobalt::Direct3D12Renderer
+     Cobalt::OpenGL3Renderer
+     Cobalt::OpenGL4Renderer
+     Cobalt::VulkanRenderer
+-- 
+2.56.1
+
