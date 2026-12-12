@@ -338,6 +338,6 @@ lak::span<char32_t> lak::from_codepoint(lak::codepoint_buffer_span<char32_t> c,
 void lak::append_codepoint_utf8(lak::string<char> &str, char32_t code)
 {
 	lak::codepoint_buffer_utf8_t buffer;
-	auto span = lak::from_codepoint(buffer, code);
+	auto span = lak::utf8_from_codepoint(buffer, code);
 	str.insert(str.end(), span.begin(), span.end());
 }
