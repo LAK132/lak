@@ -1,9 +1,13 @@
 {
 	inputs = {
 		nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+		lak-meson2nix = {
+			url = "github:LAK132/lak?ref=82da0d26b57733da662e5bafe39dfb20acb8f7da";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
 	};
 
-	outputs = { self, nixpkgs }:
+	outputs = { self, nixpkgs, lak-meson2nix }:
 	let
 		lib = nixpkgs.lib;
 		forAllSystems = lib.genAttrs lib.platforms.linux;
@@ -11,7 +15,7 @@
 	{
 		packages = forAllSystems (system:
 		let
-			meson2nix = nixpkgs.legacyPackages.${system}.callPackage ./nix/meson2nix.nix {};
+			meson2nix = lak-meson2nix.packages.${system}.meson2nix;
 
 			default-options =
 				(meson2nix.makeBool "lak_enable_tests" true) //
@@ -27,6 +31,8 @@
 
 			options-windows = default-options //
 				(meson2nix.makeCombo "lak_backend" "win32") //
+				# :TODO: cobalt is currently too chunky to cross compile
+				(meson2nix.makeArray "lak_renderer" ["softrender" "opengl"]) //
 				(meson2nix.makeArray "cobalt_support" ["Win32"]) //
 				(meson2nix.makeArray "cobalt_renderer" [
 					"Direct3D11"
