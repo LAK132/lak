@@ -104,8 +104,8 @@ jobs:
           cp -r --no-preserve=mode result/. install/
       - if: matrix.host.nixpkgs != '' && matrix.host.target == 'windows'
         run: |
-          mv install/bin/* install/
-          rm -d install/bin
+          mv install/lib/* install/bin/
+          rm -rf install/lib
       - if: matrix.host.nixpkgs == '' && matrix.host.target == 'windows'
         run: |
           meson setup build ${{ matrix.setup_options }} -Dprefix="$pwd\install" -Dbindir=bin -Dlibdir=bin -Dlicensedir="share\licenses" --buildtype=${{ matrix.build_type }}
