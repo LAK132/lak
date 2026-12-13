@@ -104,7 +104,8 @@ jobs:
           cp -r --no-preserve=mode result/. install/
       - if: matrix.host.nixpkgs != '' && matrix.host.target == 'windows'
         run: |
-          mv install/lib/* install/bin/
+          mkdir -p install/bin install/lib
+          cp -r install/lib/. install/bin/
           rm -rf install/lib
       - if: matrix.host.nixpkgs == '' && matrix.host.target == 'windows'
         run: |
