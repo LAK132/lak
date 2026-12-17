@@ -603,8 +603,8 @@ bool handle_size_move_event(lak::window_handle *handle, const MSG &msg)
 					handle->_cursor_start.y = GET_Y_LPARAM(msg.lParam);
 					handle->_resizing       = true;
 					::SetCapture(handle->_platform_handle);
+					return true;
 				}
-				break;
 
 				case SC_MOVE:
 				{
@@ -615,11 +615,11 @@ bool handle_size_move_event(lak::window_handle *handle, const MSG &msg)
 					handle->_cursor_start.y = GET_Y_LPARAM(msg.lParam);
 					handle->_moving         = true;
 					::SetCapture(handle->_platform_handle);
+					return true;
 				}
-				break;
 			}
-			return true;
 		}
+		break;
 
 		case WM_LBUTTONUP:
 		case WM_NCLBUTTONUP:
