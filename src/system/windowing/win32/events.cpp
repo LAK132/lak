@@ -305,11 +305,14 @@ void translate_event(const MSG &msg,
 
 		case WM_WINDOWPOSCHANGED:
 		{
-			// :TODO: get position/size data
-			*event = lak::event(lak::event_type::window_changed,
-			                    window,
-			                    lak::move(platform_event),
-			                    lak::window_event{});
+			auto pos = reinterpret_cast<WINDOWPOS *>(msg.lParam);
+			*event   = lak::event(lak::event_type::window_changed,
+                          window,
+                          lak::move(platform_event),
+                          lak::window_event{
+			                        .position = lak::vec2l_t{pos->x, pos->y},
+			                        .size     = lak::vec2l_t{pos->cx, pos->cy},
+                          });
 		}
 		break;
 
@@ -558,9 +561,6 @@ bool handle_size_move(lak::window_handle &handle)
 		int h = std::max(0L, (rect.bottom - rect.top) + diff.bottom);
 		ASSERTF(::MoveWindow(handle._platform_handle, x, y, w, h, TRUE) != 0,
 		        lak::to_astring(win32_error_string(L"MoveWindow")));
-
-		lak::window_handle_resize(&handle);
-
 		return true;
 	}
 
@@ -574,6 +574,20 @@ bool handle_size_move_event(lak::window_handle *handle, const MSG &msg)
 
 	switch (msg.message)
 	{
+		case WM_WINDOWPOSCHANGED:
+		{
+			auto pos = reinterpret_cast<WINDOWPOS *>(msg.lParam);
+
+			handle->_window_start.left   = pos->x;
+			handle->_window_start.top    = pos->y;
+			handle->_window_start.right  = pos->x + pos->cx;
+			handle->_window_start.bottom = pos->y + pos->cy;
+
+			lak::window_handle_resize(handle);
+
+			return false;
+		}
+
 		case WM_SYSCOMMAND:
 		{
 			switch (msg.wParam & 0xFFF0)
