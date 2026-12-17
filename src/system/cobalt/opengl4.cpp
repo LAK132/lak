@@ -17,7 +17,8 @@ lak::cobalt::renderer_plugin_func lak::cobalt::ogl4_get_renderer_plugin()
 			return result;
 		}();
 #if defined(LAK_OS_WINDOWS)
-		uintptr_t library = lak::load_library("OpenGL4Renderer.dll", paths);
+		uintptr_t library = lak::load_library(
+		  {"OpenGL4Renderer.dll", "libOpenGL4Renderer.dll"}, paths);
 #elif defined(LAK_OS_LINUX)
 		uintptr_t library = lak::load_library("libOpenGL4Renderer.so", paths);
 #elif defined(LAK_OS_APPLE)

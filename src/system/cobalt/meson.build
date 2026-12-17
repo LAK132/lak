@@ -160,18 +160,20 @@ if host_machine.system() == 'darwin'
 	cobalt_opts.append_compile_args('objcpp', '-Wno-builtin-macro-redefined')
 endif
 
-if host_machine.system() == 'windows'
-	cobalt_opts.append_link_args(
-		'/DEF:@0@'.format(cobalt_source_root/'External'/'Direct3D12Libraries'/'PixEvents'/'WinPixEventRuntime.def'),
-		target: 'WinPixEventRuntime',
-	)
-	cobalt_opts.append_link_args(
-		'/DEF:@0@'.format(cobalt_source_root/'External'/'Cache'/'Vulkan-Loader'/'loader'/'vulkan-1.def'),
-		target: 'vulkan',
-	)
-endif
-
 if meson.get_compiler('cpp').get_id() == 'msvc'
+	if lak_cobalt_enabled_renderers.contains('Direct3D12')
+		cobalt_opts.append_link_args(
+			'/DEF:@0@'.format(cobalt_source_root/'External'/'Direct3D12Libraries'/'PixEvents'/'WinPixEventRuntime.def'),
+			target: 'WinPixEventRuntime',
+		)
+	endif
+	if lak_cobalt_enabled_renderers.contains('Vulkan')
+		cobalt_opts.append_link_args(
+			'/DEF:@0@'.format(cobalt_source_root/'External'/'Cache'/'Vulkan-Loader'/'loader'/'vulkan-1.def'),
+			target: 'vulkan',
+		)
+	endif
+
 	if get_option('debug')
 		if ['static_from_buildtype', 'mt', 'mtd'].contains(get_option('b_vscrt'))
 			cobalt_opts.set_override_option('b_vscrt', 'mtd')
@@ -329,6 +331,16 @@ endif
 cobalt_opts.append_compile_args('cpp', disabled_warnings)
 cobalt_opts.append_compile_args('objcpp', disabled_warnings)
 
+_lakcobalt_inc = [
+	lakcore_inc
+]
+
+if build_machine.system() != 'windows' and host_machine.system() == 'windows'
+	_lakcobalt_inc += include_directories('.')
+	cobalt_opts.append_compile_args('c', '-I@0@'.format(meson.current_source_dir()))
+	cobalt_opts.append_compile_args('cpp', '-I@0@'.format(meson.current_source_dir()))
+endif
+
 cobalt_subprj = cmake.subproject('Cobalt', options: cobalt_opts)
 
 _lakcobalt_srcs = [
@@ -439,7 +451,7 @@ lakcobalt = static_library(
 	override_options: {
 		'warning_level': '2',
 	},
-	include_directories: lakcore_inc,
+	include_directories: _lakcobalt_inc,
 	dependencies: [
 		lakcore_dep,
 		_lakcobalt_inc_dep,
@@ -451,5 +463,6 @@ lakcobalt_dep = declare_dependency(
 	link_with: lakcobalt,
 	dependencies: _lakcobalt_inc_dep,
 	compile_args: _lakcobalt_compile_args,
+	include_directories: _lakcobalt_inc,
 )
 meson.override_dependency('lak-cobalt', lakcobalt_dep)

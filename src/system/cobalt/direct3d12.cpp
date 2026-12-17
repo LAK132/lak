@@ -15,7 +15,8 @@ lak::cobalt::renderer_plugin_func lak::cobalt::d3d12_get_renderer_plugin()
 				result.push_back(result.back().parent_path() / "lib");
 			return result;
 		}();
-		uintptr_t library = lak::load_library("Direct3D12Renderer.dll", paths);
+		uintptr_t library = lak::load_library(
+		  {"Direct3D12Renderer.dll", "libDirect3D12Renderer.dll"}, paths);
 		if (library != 0U)
 			GetDirect3D12RendererPlugin =
 			  lak::load_function<lak::cobalt::renderer_plugin_func>(

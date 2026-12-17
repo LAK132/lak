@@ -3,6 +3,10 @@
 
 *.elf
 *.exe
+*.dll
+*.dylib
+*.so
+*.a
 
 result
 

@@ -1,0 +1,1436 @@
+From 76fe64e2fb9e22f354db1511d73c2b3b3840961c Mon Sep 17 00:00:00 2001
+From: LAK132 <lakridesagain@gmail.com>
+Date: Fri, 18 Dec 2026 00:30:51 +1030
+Subject: [PATCH 2/2] Split TextureFormatConversion across multiple .cpp files
+ so its symbols can be spread across multiple .obj files
+
+---
+ .../TextureFormatConversion/CMakeLists.txt    |   5 +
+ .../TextureFormatConversion.cpp               | 606 ++----------------
+ .../TextureFormatConversion.h                 |  46 +-
+ .../TextureFormatConversion.inl               | 509 +++++++++++++++
+ .../TextureFormatConversionFloat.cpp          |  10 +
+ .../TextureFormatConversionInt.cpp            |  11 +
+ .../TextureFormatConversionNorm.cpp           |  11 +
+ .../TextureFormatConversionUInt.cpp           |  11 +
+ .../TextureFormatConversionUNorm.cpp          |  11 +
+ 9 files changed, 656 insertions(+), 564 deletions(-)
+ create mode 100644 Libraries/Internal/TextureFormatConversion/TextureFormatConversion.inl
+ create mode 100644 Libraries/Internal/TextureFormatConversion/TextureFormatConversionFloat.cpp
+ create mode 100644 Libraries/Internal/TextureFormatConversion/TextureFormatConversionInt.cpp
+ create mode 100644 Libraries/Internal/TextureFormatConversion/TextureFormatConversionNorm.cpp
+ create mode 100644 Libraries/Internal/TextureFormatConversion/TextureFormatConversionUInt.cpp
+ create mode 100644 Libraries/Internal/TextureFormatConversion/TextureFormatConversionUNorm.cpp
+
+diff --git a/Libraries/Internal/TextureFormatConversion/CMakeLists.txt b/Libraries/Internal/TextureFormatConversion/CMakeLists.txt
+index 1bb3c53..7baa691 100644
+--- a/Libraries/Internal/TextureFormatConversion/CMakeLists.txt
++++ b/Libraries/Internal/TextureFormatConversion/CMakeLists.txt
+@@ -1,6 +1,11 @@
+ # Specify our source files
+ set(TextureFormatConversion_SOURCES
+     "TextureFormatConversion.cpp"
++    "TextureFormatConversionFloat.cpp"
++    "TextureFormatConversionInt.cpp"
++    "TextureFormatConversionNorm.cpp"
++    "TextureFormatConversionUInt.cpp"
++    "TextureFormatConversionUNorm.cpp"
+ )
+ set(TextureFormatConversion_HEADERS
+     "TextureFormatConversion.pkg"
+diff --git a/Libraries/Internal/TextureFormatConversion/TextureFormatConversion.cpp b/Libraries/Internal/TextureFormatConversion/TextureFormatConversion.cpp
+index 66a7c06..a6efae8 100644
+--- a/Libraries/Internal/TextureFormatConversion/TextureFormatConversion.cpp
++++ b/Libraries/Internal/TextureFormatConversion/TextureFormatConversion.cpp
+@@ -1,6 +1,7 @@
+ // Copyright (c) 2026 Maptek Pty Ltd
+ // Licensed under the MIT License
+ #include "TextureFormatConversion.h"
++#include "TextureFormatConversion.inl"
+ #include <cstring>
+ namespace cobalt::graphics {
+ 
+@@ -90,152 +91,38 @@ bool TextureFormatConversion::ConvertTextureInputDataInternalLevel1(const void*
+ 	switch (sourceDataFormat)
+ 	{
+ 	case ITextureBuffer::SourceDataFormat::Int8:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::Int8>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Int8>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Int16:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::Int16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Int16>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Int32:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::Int32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Int32>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::UInt8:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::UInt8>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UInt8>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::UInt16:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::UInt16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UInt16>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::UInt32:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::UInt32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UInt32>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Norm8:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::Norm8>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Norm8>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Norm16:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::Norm16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Norm16>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Norm32:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::Norm32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Norm32>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::UNorm8:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::UNorm8>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UNorm8>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::UNorm16:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::UNorm16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UNorm16>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::UNorm32:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::UNorm32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UNorm32>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Float16:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::Float16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Float16>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Float32:
+-		return ConvertTextureInputDataInternalLevel2<ImageConversionTypes::Float32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Float32>::ConvertTextureInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	}
+ 	sourceDataFormatError = true;
+ 	return false;
+ }
+ 
+-//----------------------------------------------------------------------------------------
+-template<class ElementType>
+-bool TextureFormatConversion::ConvertTextureInputDataInternalLevel2(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITextureBuffer::SourceImageFormat sourceImageFormat, ITextureBuffer::SourceDataFormat sourceDataFormat, ITextureBuffer::ImageFormat targetImageFormat, ITextureBuffer::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError)
+-{
+-	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
+-	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
+-	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
+-	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
+-	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
+-	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
+-	switch (sourceImageFormat)
+-	{
+-	case ITextureBuffer::SourceImageFormat::R:
+-	case ITextureBuffer::SourceImageFormat::X:
+-		return ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelR<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::SourceImageFormat::RG:
+-	case ITextureBuffer::SourceImageFormat::XY:
+-		return ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRG<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::SourceImageFormat::RGB:
+-	case ITextureBuffer::SourceImageFormat::XYZ:
+-		return ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRGB<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::SourceImageFormat::RGBA:
+-		return ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRGBA<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::SourceImageFormat::BGR:
+-		return ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelBGR<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::SourceImageFormat::BGRA:
+-		return ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelBGRA<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::SourceImageFormat::XYZW:
+-		return ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::DataVector4<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	}
+-	sourceDataFormatError = true;
+-	return false;
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceType>
+-bool TextureFormatConversion::ConvertTextureInputDataInternalLevel3(const SourceType* sourceBuffer, size_t sourceBufferSizeInBytes, ITextureBuffer::ImageFormat targetImageFormat, ITextureBuffer::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& targetDataFormatError)
+-{
+-	switch (targetDataFormat)
+-	{
+-	case ITextureBuffer::DataFormat::Int8:
+-		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Int8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::DataFormat::Int16:
+-		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Int16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::DataFormat::Int32:
+-		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Int32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::DataFormat::UInt8:
+-		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::UInt8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::DataFormat::UInt16:
+-		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::UInt16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::DataFormat::UInt32:
+-		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::UInt32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::DataFormat::Norm8:
+-		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Norm8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::DataFormat::Norm16:
+-		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Norm16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::DataFormat::UNorm8:
+-		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::UNorm8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::DataFormat::UNorm16:
+-		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::UNorm16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::DataFormat::Float16:
+-		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Float16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITextureBuffer::DataFormat::Float32:
+-		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Float32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	}
+-	targetDataFormatError = true;
+-	return false;
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceType, class ElementType>
+-bool TextureFormatConversion::ConvertTextureInputDataInternalLevel4(const SourceType* sourceBuffer, size_t sourceBufferSize, ITextureBuffer::ImageFormat targetImageFormat, ITextureBuffer::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& targetDataFormatError)
+-{
+-	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
+-	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
+-	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
+-	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
+-	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
+-	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
+-	switch (targetImageFormat)
+-	{
+-	case ITextureBuffer::ImageFormat::R:
+-	case ITextureBuffer::ImageFormat::X:
+-	case ITextureBuffer::ImageFormat::Depth:
+-		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::PixelR<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	case ITextureBuffer::ImageFormat::RG:
+-	case ITextureBuffer::ImageFormat::XY:
+-	case ITextureBuffer::ImageFormat::DepthAndStencil:
+-		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::PixelRG<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	case ITextureBuffer::ImageFormat::RGB:
+-	case ITextureBuffer::ImageFormat::XYZ:
+-		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::PixelRGB<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	case ITextureBuffer::ImageFormat::RGBA:
+-		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::PixelRGBA<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	case ITextureBuffer::ImageFormat::BGR:
+-		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::PixelBGR<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	case ITextureBuffer::ImageFormat::BGRA:
+-		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::PixelBGRA<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	case ITextureBuffer::ImageFormat::XYZW:
+-		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::DataVector4<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	}
+-	targetDataFormatError = true;
+-	return false;
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceType, class TargetType>
+-bool TextureFormatConversion::ConvertTextureInputDataInternalFinal(const SourceType* sourceBuffer, std::vector<uint8_t>& targetBuffer, size_t sampleCount)
+-{
+-	targetBuffer.resize(sampleCount * sizeof(TargetType));
+-	ImageConversion::ConvertImageFormat(sourceBuffer, reinterpret_cast<TargetType*>(targetBuffer.data()), sampleCount);
+-	return true;
+-}
+-
+ //----------------------------------------------------------------------------------------
+ // Texel array format conversion
+ //----------------------------------------------------------------------------------------
+@@ -251,132 +138,38 @@ bool TextureFormatConversion::ConvertTexelArrayInputDataInternalLevel1(const voi
+ 	switch (sourceDataFormat)
+ 	{
+ 	case ITexelArray::SourceDataFormat::Int8:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::Int8>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Int8>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::Int16:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::Int16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Int16>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::Int32:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::Int32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Int32>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::UInt8:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::UInt8>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UInt8>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::UInt16:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::UInt16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UInt16>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::UInt32:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::UInt32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UInt32>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::Norm8:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::Norm8>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Norm8>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::Norm16:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::Norm16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Norm16>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::Norm32:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::Norm32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Norm32>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::UNorm8:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::UNorm8>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UNorm8>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::UNorm16:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::UNorm16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UNorm16>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::UNorm32:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::UNorm32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UNorm32>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::Float16:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::Float16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Float16>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::SourceDataFormat::Float32:
+-		return ConvertTexelArrayInputDataInternalLevel2<ImageConversionTypes::Float32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Float32>::ConvertTexelArrayInputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	}
+ 	sourceDataFormatError = true;
+ 	return false;
+ }
+ 
+-//----------------------------------------------------------------------------------------
+-template<class ElementType>
+-bool TextureFormatConversion::ConvertTexelArrayInputDataInternalLevel2(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::SourceImageFormat sourceImageFormat, ITexelArray::SourceDataFormat sourceDataFormat, ITexelArray::ImageFormat targetImageFormat, ITexelArray::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError)
+-{
+-	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
+-	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
+-	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
+-	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
+-	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
+-	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
+-	switch (sourceImageFormat)
+-	{
+-	case ITexelArray::SourceImageFormat::R:
+-	case ITexelArray::SourceImageFormat::X:
+-		return ConvertTexelArrayInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelR<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceImageFormat::RG:
+-	case ITexelArray::SourceImageFormat::XY:
+-		return ConvertTexelArrayInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRG<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceImageFormat::RGBA:
+-		return ConvertTexelArrayInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRGBA<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceImageFormat::XYZW:
+-		return ConvertTexelArrayInputDataInternalLevel3(static_cast<const ImageConversionTypes::DataVector4<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	}
+-	sourceDataFormatError = true;
+-	return false;
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceType>
+-bool TextureFormatConversion::ConvertTexelArrayInputDataInternalLevel3(const SourceType* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::ImageFormat targetImageFormat, ITexelArray::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& targetDataFormatError)
+-{
+-	switch (targetDataFormat)
+-	{
+-	case ITexelArray::DataFormat::Int8:
+-		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::Int8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::DataFormat::Int16:
+-		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::Int16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::DataFormat::Int32:
+-		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::Int32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::DataFormat::UInt8:
+-		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::UInt8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::DataFormat::UInt16:
+-		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::UInt16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::DataFormat::UInt32:
+-		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::UInt32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::DataFormat::Norm8:
+-		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::Norm8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::DataFormat::UNorm8:
+-		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::UNorm8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::DataFormat::Float16:
+-		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::Float16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::DataFormat::Float32:
+-		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::Float32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	}
+-	targetDataFormatError = true;
+-	return false;
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceType, class ElementType>
+-bool TextureFormatConversion::ConvertTexelArrayInputDataInternalLevel4(const SourceType* sourceBuffer, size_t sourceBufferSize, ITexelArray::ImageFormat targetImageFormat, ITexelArray::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& targetDataFormatError)
+-{
+-	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
+-	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
+-	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
+-	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
+-	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
+-	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
+-	switch (targetImageFormat)
+-	{
+-	case ITexelArray::ImageFormat::R:
+-	case ITexelArray::ImageFormat::X:
+-		return ConvertTexelArrayInputDataInternalFinal<SourceType, ImageConversionTypes::PixelR<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	case ITexelArray::ImageFormat::RG:
+-	case ITexelArray::ImageFormat::XY:
+-		return ConvertTexelArrayInputDataInternalFinal<SourceType, ImageConversionTypes::PixelRG<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	case ITexelArray::ImageFormat::RGBA:
+-		return ConvertTexelArrayInputDataInternalFinal<SourceType, ImageConversionTypes::PixelRGBA<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	case ITexelArray::ImageFormat::XYZW:
+-		return ConvertTexelArrayInputDataInternalFinal<SourceType, ImageConversionTypes::DataVector4<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	}
+-	targetDataFormatError = true;
+-	return false;
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceType, class TargetType>
+-bool TextureFormatConversion::ConvertTexelArrayInputDataInternalFinal(const SourceType* sourceBuffer, std::vector<uint8_t>& targetBuffer, size_t sampleCount)
+-{
+-	targetBuffer.resize(sampleCount * sizeof(TargetType));
+-	ImageConversion::ConvertImageFormat(sourceBuffer, reinterpret_cast<TargetType*>(targetBuffer.data()), sampleCount);
+-	return true;
+-}
+-
+ //----------------------------------------------------------------------------------------
+ TEXTURE_FORMAT_CONVERSION_EXPORT bool TextureFormatConversion::ConvertTexelArrayOutputData(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::ImageFormat sourceImageFormat, ITexelArray::DataFormat sourceDataFormat, ITexelArray::SourceImageFormat targetImageFormat, ITexelArray::SourceDataFormat targetDataFormat, void* targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError)
+ {
+@@ -390,127 +183,30 @@ bool TextureFormatConversion::ConvertTexelArrayOutputDataInternalLevel1(const vo
+ 	switch (sourceDataFormat)
+ 	{
+ 	case ITexelArray::DataFormat::Int8:
+-		return ConvertTexelArrayOutputDataInternalLevel2<ImageConversionTypes::Int8>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Int8>::ConvertTexelArrayOutputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::DataFormat::Int16:
+-		return ConvertTexelArrayOutputDataInternalLevel2<ImageConversionTypes::Int16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Int16>::ConvertTexelArrayOutputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::DataFormat::Int32:
+-		return ConvertTexelArrayOutputDataInternalLevel2<ImageConversionTypes::Int32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Int32>::ConvertTexelArrayOutputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::DataFormat::UInt8:
+-		return ConvertTexelArrayOutputDataInternalLevel2<ImageConversionTypes::UInt8>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UInt8>::ConvertTexelArrayOutputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::DataFormat::UInt16:
+-		return ConvertTexelArrayOutputDataInternalLevel2<ImageConversionTypes::UInt16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UInt16>::ConvertTexelArrayOutputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::DataFormat::UInt32:
+-		return ConvertTexelArrayOutputDataInternalLevel2<ImageConversionTypes::UInt32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UInt32>::ConvertTexelArrayOutputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::DataFormat::Norm8:
+-		return ConvertTexelArrayOutputDataInternalLevel2<ImageConversionTypes::Norm8>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Norm8>::ConvertTexelArrayOutputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::DataFormat::UNorm8:
+-		return ConvertTexelArrayOutputDataInternalLevel2<ImageConversionTypes::UNorm8>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UNorm8>::ConvertTexelArrayOutputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::DataFormat::Float16:
+-		return ConvertTexelArrayOutputDataInternalLevel2<ImageConversionTypes::Float16>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Float16>::ConvertTexelArrayOutputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	case ITexelArray::DataFormat::Float32:
+-		return ConvertTexelArrayOutputDataInternalLevel2<ImageConversionTypes::Float32>(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Float32>::ConvertTexelArrayOutputData(sourceBuffer, sourceBufferSizeInBytes, sourceImageFormat, sourceDataFormat, targetImageFormat, targetDataFormat, targetBuffer, sourceDataFormatError, targetDataFormatError);
+ 	}
+ 	sourceDataFormatError = true;
+ 	return false;
+ }
+ 
+-//----------------------------------------------------------------------------------------
+-template<class ElementType>
+-bool TextureFormatConversion::ConvertTexelArrayOutputDataInternalLevel2(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::ImageFormat sourceImageFormat, ITexelArray::DataFormat sourceDataFormat, ITexelArray::SourceImageFormat targetImageFormat, ITexelArray::SourceDataFormat targetDataFormat, void* targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError)
+-{
+-	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
+-	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
+-	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
+-	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
+-	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
+-	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
+-	switch (sourceImageFormat)
+-	{
+-	case ITexelArray::ImageFormat::R:
+-	case ITexelArray::ImageFormat::X:
+-		return ConvertTexelArrayOutputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelR<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::ImageFormat::RG:
+-	case ITexelArray::ImageFormat::XY:
+-		return ConvertTexelArrayOutputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRG<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::ImageFormat::RGBA:
+-		return ConvertTexelArrayOutputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRGBA<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::ImageFormat::XYZW:
+-		return ConvertTexelArrayOutputDataInternalLevel3(static_cast<const ImageConversionTypes::DataVector4<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	}
+-	sourceDataFormatError = true;
+-	return false;
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceType>
+-bool TextureFormatConversion::ConvertTexelArrayOutputDataInternalLevel3(const SourceType* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::SourceImageFormat targetImageFormat, ITexelArray::SourceDataFormat targetDataFormat, void* targetBuffer, bool& targetDataFormatError)
+-{
+-	switch (targetDataFormat)
+-	{
+-	case ITexelArray::SourceDataFormat::Int8:
+-		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Int8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceDataFormat::Int16:
+-		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Int16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceDataFormat::Int32:
+-		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Int32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceDataFormat::UInt8:
+-		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::UInt8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceDataFormat::UInt16:
+-		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::UInt16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceDataFormat::UInt32:
+-		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::UInt32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceDataFormat::Norm8:
+-		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Norm8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceDataFormat::Norm16:
+-		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Norm16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceDataFormat::UNorm8:
+-		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::UNorm8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceDataFormat::UNorm16:
+-		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::UNorm16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceDataFormat::Float16:
+-		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Float16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	case ITexelArray::SourceDataFormat::Float32:
+-		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Float32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
+-	}
+-	targetDataFormatError = true;
+-	return false;
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceType, class ElementType>
+-bool TextureFormatConversion::ConvertTexelArrayOutputDataInternalLevel4(const SourceType* sourceBuffer, size_t sourceBufferSize, ITexelArray::SourceImageFormat targetImageFormat, ITexelArray::SourceDataFormat targetDataFormat, void* targetBuffer, bool& targetDataFormatError)
+-{
+-	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
+-	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
+-	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
+-	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
+-	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
+-	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
+-	switch (targetImageFormat)
+-	{
+-	case ITexelArray::SourceImageFormat::R:
+-	case ITexelArray::SourceImageFormat::X:
+-		return ConvertTexelArrayOutputDataInternalFinal<SourceType, ImageConversionTypes::PixelR<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	case ITexelArray::SourceImageFormat::RG:
+-	case ITexelArray::SourceImageFormat::XY:
+-		return ConvertTexelArrayOutputDataInternalFinal<SourceType, ImageConversionTypes::PixelRG<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	case ITexelArray::SourceImageFormat::RGBA:
+-		return ConvertTexelArrayOutputDataInternalFinal<SourceType, ImageConversionTypes::PixelRGBA<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	case ITexelArray::SourceImageFormat::XYZW:
+-		return ConvertTexelArrayOutputDataInternalFinal<SourceType, ImageConversionTypes::DataVector4<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
+-	}
+-	targetDataFormatError = true;
+-	return false;
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceType, class TargetType>
+-bool TextureFormatConversion::ConvertTexelArrayOutputDataInternalFinal(const SourceType* sourceBuffer, void* targetBuffer, size_t sampleCount)
+-{
+-	ImageConversion::ConvertImageFormat(sourceBuffer, reinterpret_cast<TargetType*>(targetBuffer), sampleCount);
+-	return true;
+-}
+-
+ //----------------------------------------------------------------------------------------
+ // Framebuffer output format conversion
+ //----------------------------------------------------------------------------------------
+@@ -525,232 +221,36 @@ bool TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel1(void* t
+ 	switch (dataFormat)
+ 	{
+ 	case ITextureBuffer::SourceDataFormat::Int8:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::Int8>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Int8>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Int16:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::Int16>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Int16>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Int32:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::Int32>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Int32>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::UInt8:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::UInt8>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UInt8>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::UInt16:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::UInt16>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UInt16>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::UInt32:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::UInt32>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UInt32>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Norm8:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::Norm8>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Norm8>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Norm16:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::Norm16>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Norm16>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Norm32:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::Norm32>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Norm32>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::UNorm8:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::UNorm8>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UNorm8>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::UNorm16:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::UNorm16>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UNorm16>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::UNorm32:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::UNorm32>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::UNorm32>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Float16:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::Float16>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Float16>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	case ITextureBuffer::SourceDataFormat::Float32:
+-		return ConvertFrameBufferOutputDataInternalLevel2<ImageConversionTypes::Float32>(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
++		return InternalLevel2<ImageConversionTypes::Float32>::ConvertFrameBufferOutputData(targetBuffer, targetBufferSizeInBytes, imageFormat, dataFormat, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError, targetDataFormatError);
+ 	}
+ 	targetDataFormatError = true;
+ 	return false;
+ }
+ 
+-//----------------------------------------------------------------------------------------
+-template<class ElementType>
+-bool TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel2(void* targetBuffer, size_t targetBufferSizeInBytes, ITextureBuffer::SourceImageFormat imageFormat, ITextureBuffer::SourceDataFormat dataFormat, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo, bool& sourceDataFormatError, bool& targetDataFormatError)
+-{
+-	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
+-	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
+-	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
+-	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
+-	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
+-	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
+-	switch (imageFormat)
+-	{
+-	case ITextureBuffer::SourceImageFormat::R:
+-	case ITextureBuffer::SourceImageFormat::X:
+-		return ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::PixelR<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::SourceImageFormat::RG:
+-	case ITextureBuffer::SourceImageFormat::XY:
+-		return ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::PixelRG<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::SourceImageFormat::RGB:
+-	case ITextureBuffer::SourceImageFormat::XYZ:
+-		return ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::PixelRGB<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::SourceImageFormat::RGBA:
+-		return ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::PixelRGBA<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::SourceImageFormat::BGR:
+-		return ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::PixelBGR<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::SourceImageFormat::BGRA:
+-		return ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::PixelBGRA<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::SourceImageFormat::XYZW:
+-		return ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::DataVector4<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	}
+-	targetDataFormatError = true;
+-	return false;
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class TargetType>
+-bool TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel3(TargetType* targetBuffer, size_t targetBufferSizeInBytes, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo, bool& sourceDataFormatError)
+-{
+-	switch (frameBufferInfo.dataFormat)
+-	{
+-	case ITextureBuffer::DataFormat::Int8:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Int8>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::Int16:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Int16>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::Int32:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Int32>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::UInt8:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UInt8>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::UInt16:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UInt16>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::UInt32:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UInt32>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::Norm8:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Norm8>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::Norm16:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Norm16>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::UNorm8:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UNorm8>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::UNorm16:
+-	case ITextureBuffer::DataFormat::DepthUNorm16:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UNorm16>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::DepthUNorm24:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UNorm24>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::DepthUNorm24StencilUInt8:
+-		if (frameBufferInfo.isStencilComponent)
+-		{
+-			return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UInt8>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-		}
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UNorm24>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::Float16:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Float16>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::Float32:
+-	case ITextureBuffer::DataFormat::DepthFloat32:
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Float32>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	case ITextureBuffer::DataFormat::DepthFloat32StencilUInt8:
+-		if (frameBufferInfo.isStencilComponent)
+-		{
+-			return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UInt8>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-		}
+-		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Float32>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
+-	}
+-	sourceDataFormatError = true;
+-	return false;
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class TargetType, class ElementType>
+-bool TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel4(TargetType* targetBuffer, size_t targetBufferSize, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo, bool& sourceDataFormatError)
+-{
+-	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
+-	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
+-	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
+-	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
+-	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
+-	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
+-	switch (frameBufferInfo.imageFormat)
+-	{
+-	case ITextureBuffer::ImageFormat::R:
+-	case ITextureBuffer::ImageFormat::Depth:
+-	case ITextureBuffer::ImageFormat::DepthAndStencil:
+-	case ITextureBuffer::ImageFormat::X:
+-		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::PixelR<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
+-	case ITextureBuffer::ImageFormat::RG:
+-	case ITextureBuffer::ImageFormat::XY:
+-		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::PixelRG<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
+-	case ITextureBuffer::ImageFormat::RGB:
+-	case ITextureBuffer::ImageFormat::XYZ:
+-		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::PixelRGB<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
+-	case ITextureBuffer::ImageFormat::RGBA:
+-		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::PixelRGBA<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
+-	case ITextureBuffer::ImageFormat::BGR:
+-		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::PixelBGR<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
+-	case ITextureBuffer::ImageFormat::BGRA:
+-		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::PixelBGRA<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
+-	case ITextureBuffer::ImageFormat::XYZW:
+-		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::DataVector4<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
+-	}
+-	sourceDataFormatError = true;
+-	return false;
+-}
+-
+-//----------------------------------------------------------------------------------------
+-template<class SourceType, class TargetType>
+-bool TextureFormatConversion::ConvertFrameBufferOutputDataInternalFinal(const SourceType* sourceBuffer, TargetType* targetBuffer, size_t targetBufferSize, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo)
+-{
+-	// Transfer the image content, doing a direct copy where possible, and performing image element count and type
+-	// conversions, and swizzling, where required.
+-	V2UInt32 actualImageSize = frameBufferInfo.actualImageSize;
+-	size_t entrySizeInBytes = frameBufferInfo.elementCount * frameBufferInfo.elementSizeInBytes;
+-	size_t rowStrideTightlyPacked = entrySizeInBytes * actualImageSize.X();
+-	size_t pixelStrideTightlyPacked = frameBufferInfo.elementSizeInBytes * frameBufferInfo.elementCount;
+-	bool hasPaddingBetweenRows = frameBufferInfo.rowStrideInBytes != rowStrideTightlyPacked;
+-	bool hasPaddingBetweenPixels = frameBufferInfo.pixelStrideInBytes != pixelStrideTightlyPacked;
+-	if (frameBufferInfo.rowsAreReversed || hasPaddingBetweenRows || hasPaddingBetweenPixels || (imageSizeToCopy.X() != actualImageSize.X()) || (imageSizeToCopy.Y() != actualImageSize.Y()))
+-	{
+-		size_t copyWidth = imageSizeToCopy.X();
+-		size_t copyHeight = imageSizeToCopy.Y();
+-		size_t copyStartPosX = imageOffsetInPixels.X();
+-		size_t copyStartPosY = imageOffsetInPixels.Y();
+-		size_t sourceStartPosY = frameBufferInfo.rowsAreReversed ? (actualImageSize.Y() - 1 - copyStartPosY) : copyStartPosY;
+-		size_t rowStrideSourceInBytes = frameBufferInfo.rowStrideInBytes;
+-		size_t rowStrideTargetInSamples = copyWidth;
+-		size_t pixelStrideSourceInBytes = frameBufferInfo.pixelStrideInBytes;
+-		size_t pixelStrideTargetInBytes = sizeof(TargetType);
+-		auto sourceRowWithOffset = reinterpret_cast<const SourceType*>(reinterpret_cast<const unsigned char*>(sourceBuffer) + frameBufferInfo.pixelOffsetInBytes + (sourceStartPosY * rowStrideSourceInBytes) + (copyStartPosX * pixelStrideSourceInBytes));
+-		TargetType* targetRow = targetBuffer;
+-		if (hasPaddingBetweenPixels)
+-		{
+-			if (!frameBufferInfo.rowsAreReversed)
+-			{
+-				for (size_t outputImageRowNo = 0; outputImageRowNo < copyHeight; ++outputImageRowNo)
+-				{
+-					ImageConversion::ConvertImageFormatSparse(sourceRowWithOffset, targetRow, copyWidth, pixelStrideSourceInBytes, pixelStrideTargetInBytes);
+-					sourceRowWithOffset = reinterpret_cast<const SourceType*>(reinterpret_cast<const unsigned char*>(sourceRowWithOffset) + rowStrideSourceInBytes);
+-					targetRow += rowStrideTargetInSamples;
+-				}
+-			}
+-			else
+-			{
+-				for (size_t outputImageRowNo = 0; outputImageRowNo < copyHeight; ++outputImageRowNo)
+-				{
+-					ImageConversion::ConvertImageFormatSparse(sourceRowWithOffset, targetRow, copyWidth, pixelStrideSourceInBytes, pixelStrideTargetInBytes);
+-					sourceRowWithOffset = reinterpret_cast<const SourceType*>(reinterpret_cast<const unsigned char*>(sourceRowWithOffset) - rowStrideSourceInBytes);
+-					targetRow += rowStrideTargetInSamples;
+-				}
+-			}
+-		}
+-		else
+-		{
+-			if (!frameBufferInfo.rowsAreReversed)
+-			{
+-				for (size_t outputImageRowNo = 0; outputImageRowNo < copyHeight; ++outputImageRowNo)
+-				{
+-					ImageConversion::ConvertImageFormat(sourceRowWithOffset, targetRow, copyWidth);
+-					sourceRowWithOffset = reinterpret_cast<const SourceType*>(reinterpret_cast<const unsigned char*>(sourceRowWithOffset) + rowStrideSourceInBytes);
+-					targetRow += rowStrideTargetInSamples;
+-				}
+-			}
+-			else
+-			{
+-				for (size_t outputImageRowNo = 0; outputImageRowNo < copyHeight; ++outputImageRowNo)
+-				{
+-					ImageConversion::ConvertImageFormat(sourceRowWithOffset, targetRow, copyWidth);
+-					sourceRowWithOffset = reinterpret_cast<const SourceType*>(reinterpret_cast<const unsigned char*>(sourceRowWithOffset) - rowStrideSourceInBytes);
+-					targetRow += rowStrideTargetInSamples;
+-				}
+-			}
+-		}
+-	}
+-	else
+-	{
+-		ImageConversion::ConvertImageFormat(sourceBuffer, targetBuffer, targetBufferSize);
+-	}
+-	return true;
+-}
+-
+ } // namespace cobalt::graphics
+diff --git a/Libraries/Internal/TextureFormatConversion/TextureFormatConversion.h b/Libraries/Internal/TextureFormatConversion/TextureFormatConversion.h
+index 8c50cfb..cea0697 100644
+--- a/Libraries/Internal/TextureFormatConversion/TextureFormatConversion.h
++++ b/Libraries/Internal/TextureFormatConversion/TextureFormatConversion.h
+@@ -63,8 +63,26 @@ public:
+ private:
+ 	// Texture load format conversion
+ 	static bool ConvertTextureInputDataInternalLevel1(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITextureBuffer::SourceImageFormat sourceImageFormat, ITextureBuffer::SourceDataFormat sourceDataFormat, ITextureBuffer::ImageFormat targetImageFormat, ITextureBuffer::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError);
++
++	// Texel array format conversion
++	static bool ConvertTexelArrayInputDataInternalLevel1(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::SourceImageFormat sourceImageFormat, ITexelArray::SourceDataFormat sourceDataFormat, ITexelArray::ImageFormat targetImageFormat, ITexelArray::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError);
++	static bool ConvertTexelArrayOutputDataInternalLevel1(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::ImageFormat sourceImageFormat, ITexelArray::DataFormat sourceDataFormat, ITexelArray::SourceImageFormat targetImageFormat, ITexelArray::SourceDataFormat targetDataFormat, void* targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError);
++
++		// Framebuffer output format conversion
++	static bool ConvertFrameBufferOutputDataInternalLevel1(void* targetBuffer, size_t targetBufferSizeInBytes, ITextureBuffer::SourceImageFormat imageFormat, ITextureBuffer::SourceDataFormat dataFormat, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo, bool& sourceDataFormatError, bool& targetDataFormatError);
++
+ 	template<class ElementType>
+-	static bool ConvertTextureInputDataInternalLevel2(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITextureBuffer::SourceImageFormat sourceImageFormat, ITextureBuffer::SourceDataFormat sourceDataFormat, ITextureBuffer::ImageFormat targetImageFormat, ITextureBuffer::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError);
++	class InternalLevel2
++	{
++	public:
++		static bool ConvertTextureInputData(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITextureBuffer::SourceImageFormat sourceImageFormat, ITextureBuffer::SourceDataFormat sourceDataFormat, ITextureBuffer::ImageFormat targetImageFormat, ITextureBuffer::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError);
++		static bool ConvertTexelArrayInputData(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::SourceImageFormat sourceImageFormat, ITexelArray::SourceDataFormat sourceDataFormat, ITexelArray::ImageFormat targetImageFormat, ITexelArray::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError);
++		static bool ConvertTexelArrayOutputData(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::ImageFormat sourceImageFormat, ITexelArray::DataFormat sourceDataFormat, ITexelArray::SourceImageFormat targetImageFormat, ITexelArray::SourceDataFormat targetDataFormat, void* targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError);
++		static bool ConvertFrameBufferOutputData(void* targetBuffer, size_t targetBufferSizeInBytes, ITextureBuffer::SourceImageFormat imageFormat, ITextureBuffer::SourceDataFormat dataFormat, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo, bool& sourceDataFormatError, bool& targetDataFormatError);
++	};
++	template<class ElementType>
++	friend class InternalLevel2;
++
+ 	template<class SourceType>
+ 	static bool ConvertTextureInputDataInternalLevel3(const SourceType* sourceBuffer, size_t sourceBufferSizeInBytes, ITextureBuffer::ImageFormat targetImageFormat, ITextureBuffer::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& targetDataFormatError);
+ 	template<class SourceType, class ElementType>
+@@ -72,18 +90,13 @@ private:
+ 	template<class SourceType, class TargetType>
+ 	static bool ConvertTextureInputDataInternalFinal(const SourceType* sourceBuffer, std::vector<uint8_t>& targetBuffer, size_t sampleCount);
+ 
+-	// Texel array format conversion
+-	static bool ConvertTexelArrayInputDataInternalLevel1(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::SourceImageFormat sourceImageFormat, ITexelArray::SourceDataFormat sourceDataFormat, ITexelArray::ImageFormat targetImageFormat, ITexelArray::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError);
+-	template<class ElementType>
+-	static bool ConvertTexelArrayInputDataInternalLevel2(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::SourceImageFormat sourceImageFormat, ITexelArray::SourceDataFormat sourceDataFormat, ITexelArray::ImageFormat targetImageFormat, ITexelArray::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError);
+ 	template<class SourceType>
+ 	static bool ConvertTexelArrayInputDataInternalLevel3(const SourceType* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::ImageFormat targetImageFormat, ITexelArray::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& targetDataFormatError);
+ 	template<class SourceType, class ElementType>
+ 	static bool ConvertTexelArrayInputDataInternalLevel4(const SourceType* sourceBuffer, size_t sourceBufferSize, ITexelArray::ImageFormat targetImageFormat, ITexelArray::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& targetDataFormatError);
+ 	template<class SourceType, class TargetType>
+ 	static bool ConvertTexelArrayInputDataInternalFinal(const SourceType* sourceBuffer, std::vector<uint8_t>& targetBuffer, size_t sampleCount);
+-	static bool ConvertTexelArrayOutputDataInternalLevel1(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::ImageFormat sourceImageFormat, ITexelArray::DataFormat sourceDataFormat, ITexelArray::SourceImageFormat targetImageFormat, ITexelArray::SourceDataFormat targetDataFormat, void* targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError);
+-	template<class ElementType>
++
+ 	static bool ConvertTexelArrayOutputDataInternalLevel2(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::ImageFormat sourceImageFormat, ITexelArray::DataFormat sourceDataFormat, ITexelArray::SourceImageFormat targetImageFormat, ITexelArray::SourceDataFormat targetDataFormat, void* targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError);
+ 	template<class SourceType>
+ 	static bool ConvertTexelArrayOutputDataInternalLevel3(const SourceType* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::SourceImageFormat targetImageFormat, ITexelArray::SourceDataFormat targetDataFormat, void* targetBuffer, bool& targetDataFormatError);
+@@ -92,10 +105,6 @@ private:
+ 	template<class SourceType, class TargetType>
+ 	static bool ConvertTexelArrayOutputDataInternalFinal(const SourceType* sourceBuffer, void* targetBuffer, size_t sampleCount);
+ 
+-	// Framebuffer output format conversion
+-	static bool ConvertFrameBufferOutputDataInternalLevel1(void* targetBuffer, size_t targetBufferSizeInBytes, ITextureBuffer::SourceImageFormat imageFormat, ITextureBuffer::SourceDataFormat dataFormat, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo, bool& sourceDataFormatError, bool& targetDataFormatError);
+-	template<class ElementType>
+-	static bool ConvertFrameBufferOutputDataInternalLevel2(void* targetBuffer, size_t targetBufferSizeInBytes, ITextureBuffer::SourceImageFormat imageFormat, ITextureBuffer::SourceDataFormat dataFormat, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo, bool& sourceDataFormatError, bool& targetDataFormatError);
+ 	template<class TargetType>
+ 	static bool ConvertFrameBufferOutputDataInternalLevel3(TargetType* targetBuffer, size_t targetBufferSizeInBytes, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo, bool& sourceDataFormatError);
+ 	template<class TargetType, class ElementType>
+@@ -104,4 +113,19 @@ private:
+ 	static bool ConvertFrameBufferOutputDataInternalFinal(const SourceType* sourceBuffer, TargetType* targetBuffer, size_t targetBufferSize, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo);
+ };
+ 
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Int8>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Int16>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Int32>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::UInt8>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::UInt16>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::UInt32>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Norm8>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Norm16>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Norm32>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::UNorm8>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::UNorm16>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::UNorm32>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Float16>;
++extern template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Float32>;
++
+ } // namespace cobalt::graphics
+diff --git a/Libraries/Internal/TextureFormatConversion/TextureFormatConversion.inl b/Libraries/Internal/TextureFormatConversion/TextureFormatConversion.inl
+new file mode 100644
+index 0000000..d52d01c
+--- /dev/null
++++ b/Libraries/Internal/TextureFormatConversion/TextureFormatConversion.inl
+@@ -0,0 +1,509 @@
++// Copyright (c) 2026 Maptek Pty Ltd
++// Licensed under the MIT License
++#pragma once
++#include "TextureFormatConversion.h"
++#include <cstring>
++namespace cobalt::graphics {
++
++//----------------------------------------------------------------------------------------
++template<class ElementType>
++bool TextureFormatConversion::InternalLevel2<ElementType>::ConvertTextureInputData(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITextureBuffer::SourceImageFormat sourceImageFormat, ITextureBuffer::SourceDataFormat sourceDataFormat, ITextureBuffer::ImageFormat targetImageFormat, ITextureBuffer::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError)
++{
++	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
++	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
++	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
++	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
++	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
++	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
++	switch (sourceImageFormat)
++	{
++	case ITextureBuffer::SourceImageFormat::R:
++	case ITextureBuffer::SourceImageFormat::X:
++		return TextureFormatConversion::ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelR<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::SourceImageFormat::RG:
++	case ITextureBuffer::SourceImageFormat::XY:
++		return TextureFormatConversion::ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRG<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::SourceImageFormat::RGB:
++	case ITextureBuffer::SourceImageFormat::XYZ:
++		return TextureFormatConversion::ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRGB<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::SourceImageFormat::RGBA:
++		return TextureFormatConversion::ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRGBA<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::SourceImageFormat::BGR:
++		return TextureFormatConversion::ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelBGR<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::SourceImageFormat::BGRA:
++		return TextureFormatConversion::ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelBGRA<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::SourceImageFormat::XYZW:
++		return TextureFormatConversion::ConvertTextureInputDataInternalLevel3(static_cast<const ImageConversionTypes::DataVector4<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	}
++	sourceDataFormatError = true;
++	return false;
++}
++
++//----------------------------------------------------------------------------------------
++template<class SourceType>
++bool TextureFormatConversion::ConvertTextureInputDataInternalLevel3(const SourceType* sourceBuffer, size_t sourceBufferSizeInBytes, ITextureBuffer::ImageFormat targetImageFormat, ITextureBuffer::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& targetDataFormatError)
++{
++	switch (targetDataFormat)
++	{
++	case ITextureBuffer::DataFormat::Int8:
++		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Int8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::DataFormat::Int16:
++		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Int16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::DataFormat::Int32:
++		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Int32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::DataFormat::UInt8:
++		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::UInt8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::DataFormat::UInt16:
++		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::UInt16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::DataFormat::UInt32:
++		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::UInt32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::DataFormat::Norm8:
++		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Norm8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::DataFormat::Norm16:
++		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Norm16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::DataFormat::UNorm8:
++		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::UNorm8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::DataFormat::UNorm16:
++		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::UNorm16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::DataFormat::Float16:
++		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Float16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITextureBuffer::DataFormat::Float32:
++		return ConvertTextureInputDataInternalLevel4<SourceType, ImageConversionTypes::Float32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	}
++	targetDataFormatError = true;
++	return false;
++}
++
++//----------------------------------------------------------------------------------------
++template<class SourceType, class ElementType>
++bool TextureFormatConversion::ConvertTextureInputDataInternalLevel4(const SourceType* sourceBuffer, size_t sourceBufferSize, ITextureBuffer::ImageFormat targetImageFormat, ITextureBuffer::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& targetDataFormatError)
++{
++	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
++	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
++	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
++	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
++	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
++	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
++	switch (targetImageFormat)
++	{
++	case ITextureBuffer::ImageFormat::R:
++	case ITextureBuffer::ImageFormat::X:
++	case ITextureBuffer::ImageFormat::Depth:
++		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::PixelR<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	case ITextureBuffer::ImageFormat::RG:
++	case ITextureBuffer::ImageFormat::XY:
++	case ITextureBuffer::ImageFormat::DepthAndStencil:
++		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::PixelRG<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	case ITextureBuffer::ImageFormat::RGB:
++	case ITextureBuffer::ImageFormat::XYZ:
++		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::PixelRGB<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	case ITextureBuffer::ImageFormat::RGBA:
++		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::PixelRGBA<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	case ITextureBuffer::ImageFormat::BGR:
++		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::PixelBGR<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	case ITextureBuffer::ImageFormat::BGRA:
++		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::PixelBGRA<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	case ITextureBuffer::ImageFormat::XYZW:
++		return ConvertTextureInputDataInternalFinal<SourceType, ImageConversionTypes::DataVector4<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	}
++	targetDataFormatError = true;
++	return false;
++}
++
++//----------------------------------------------------------------------------------------
++template<class SourceType, class TargetType>
++bool TextureFormatConversion::ConvertTextureInputDataInternalFinal(const SourceType* sourceBuffer, std::vector<uint8_t>& targetBuffer, size_t sampleCount)
++{
++	targetBuffer.resize(sampleCount * sizeof(TargetType));
++	ImageConversion::ConvertImageFormat(sourceBuffer, reinterpret_cast<TargetType*>(targetBuffer.data()), sampleCount);
++	return true;
++}
++
++//----------------------------------------------------------------------------------------
++template<class ElementType>
++bool TextureFormatConversion::InternalLevel2<ElementType>::ConvertTexelArrayInputData(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::SourceImageFormat sourceImageFormat, ITexelArray::SourceDataFormat sourceDataFormat, ITexelArray::ImageFormat targetImageFormat, ITexelArray::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError)
++{
++	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
++	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
++	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
++	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
++	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
++	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
++	switch (sourceImageFormat)
++	{
++	case ITexelArray::SourceImageFormat::R:
++	case ITexelArray::SourceImageFormat::X:
++		return TextureFormatConversion::ConvertTexelArrayInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelR<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceImageFormat::RG:
++	case ITexelArray::SourceImageFormat::XY:
++		return TextureFormatConversion::ConvertTexelArrayInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRG<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceImageFormat::RGBA:
++		return TextureFormatConversion::ConvertTexelArrayInputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRGBA<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceImageFormat::XYZW:
++		return TextureFormatConversion::ConvertTexelArrayInputDataInternalLevel3(static_cast<const ImageConversionTypes::DataVector4<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	}
++	sourceDataFormatError = true;
++	return false;
++}
++
++//----------------------------------------------------------------------------------------
++template<class SourceType>
++bool TextureFormatConversion::ConvertTexelArrayInputDataInternalLevel3(const SourceType* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::ImageFormat targetImageFormat, ITexelArray::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& targetDataFormatError)
++{
++	switch (targetDataFormat)
++	{
++	case ITexelArray::DataFormat::Int8:
++		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::Int8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::DataFormat::Int16:
++		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::Int16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::DataFormat::Int32:
++		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::Int32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::DataFormat::UInt8:
++		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::UInt8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::DataFormat::UInt16:
++		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::UInt16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::DataFormat::UInt32:
++		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::UInt32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::DataFormat::Norm8:
++		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::Norm8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::DataFormat::UNorm8:
++		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::UNorm8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::DataFormat::Float16:
++		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::Float16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::DataFormat::Float32:
++		return ConvertTexelArrayInputDataInternalLevel4<SourceType, ImageConversionTypes::Float32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	}
++	targetDataFormatError = true;
++	return false;
++}
++
++//----------------------------------------------------------------------------------------
++template<class SourceType, class ElementType>
++bool TextureFormatConversion::ConvertTexelArrayInputDataInternalLevel4(const SourceType* sourceBuffer, size_t sourceBufferSize, ITexelArray::ImageFormat targetImageFormat, ITexelArray::DataFormat targetDataFormat, std::vector<uint8_t>& targetBuffer, bool& targetDataFormatError)
++{
++	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
++	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
++	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
++	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
++	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
++	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
++	switch (targetImageFormat)
++	{
++	case ITexelArray::ImageFormat::R:
++	case ITexelArray::ImageFormat::X:
++		return ConvertTexelArrayInputDataInternalFinal<SourceType, ImageConversionTypes::PixelR<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	case ITexelArray::ImageFormat::RG:
++	case ITexelArray::ImageFormat::XY:
++		return ConvertTexelArrayInputDataInternalFinal<SourceType, ImageConversionTypes::PixelRG<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	case ITexelArray::ImageFormat::RGBA:
++		return ConvertTexelArrayInputDataInternalFinal<SourceType, ImageConversionTypes::PixelRGBA<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	case ITexelArray::ImageFormat::XYZW:
++		return ConvertTexelArrayInputDataInternalFinal<SourceType, ImageConversionTypes::DataVector4<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	}
++	targetDataFormatError = true;
++	return false;
++}
++
++//----------------------------------------------------------------------------------------
++template<class SourceType, class TargetType>
++bool TextureFormatConversion::ConvertTexelArrayInputDataInternalFinal(const SourceType* sourceBuffer, std::vector<uint8_t>& targetBuffer, size_t sampleCount)
++{
++	targetBuffer.resize(sampleCount * sizeof(TargetType));
++	ImageConversion::ConvertImageFormat(sourceBuffer, reinterpret_cast<TargetType*>(targetBuffer.data()), sampleCount);
++	return true;
++}
++
++//----------------------------------------------------------------------------------------
++template<class ElementType>
++bool TextureFormatConversion::InternalLevel2<ElementType>::ConvertTexelArrayOutputData(const void* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::ImageFormat sourceImageFormat, ITexelArray::DataFormat sourceDataFormat, ITexelArray::SourceImageFormat targetImageFormat, ITexelArray::SourceDataFormat targetDataFormat, void* targetBuffer, bool& sourceDataFormatError, bool& targetDataFormatError)
++{
++	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
++	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
++	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
++	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
++	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
++	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
++	switch (sourceImageFormat)
++	{
++	case ITexelArray::ImageFormat::R:
++	case ITexelArray::ImageFormat::X:
++		return TextureFormatConversion::ConvertTexelArrayOutputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelR<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::ImageFormat::RG:
++	case ITexelArray::ImageFormat::XY:
++		return TextureFormatConversion::ConvertTexelArrayOutputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRG<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::ImageFormat::RGBA:
++		return TextureFormatConversion::ConvertTexelArrayOutputDataInternalLevel3(static_cast<const ImageConversionTypes::PixelRGBA<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::ImageFormat::XYZW:
++		return TextureFormatConversion::ConvertTexelArrayOutputDataInternalLevel3(static_cast<const ImageConversionTypes::DataVector4<ElementType>*>(sourceBuffer), sourceBufferSizeInBytes, targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	}
++	sourceDataFormatError = true;
++	return false;
++}
++
++//----------------------------------------------------------------------------------------
++template<class SourceType>
++bool TextureFormatConversion::ConvertTexelArrayOutputDataInternalLevel3(const SourceType* sourceBuffer, size_t sourceBufferSizeInBytes, ITexelArray::SourceImageFormat targetImageFormat, ITexelArray::SourceDataFormat targetDataFormat, void* targetBuffer, bool& targetDataFormatError)
++{
++	switch (targetDataFormat)
++	{
++	case ITexelArray::SourceDataFormat::Int8:
++		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Int8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceDataFormat::Int16:
++		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Int16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceDataFormat::Int32:
++		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Int32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceDataFormat::UInt8:
++		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::UInt8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceDataFormat::UInt16:
++		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::UInt16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceDataFormat::UInt32:
++		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::UInt32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceDataFormat::Norm8:
++		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Norm8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceDataFormat::Norm16:
++		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Norm16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceDataFormat::UNorm8:
++		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::UNorm8>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceDataFormat::UNorm16:
++		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::UNorm16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceDataFormat::Float16:
++		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Float16>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	case ITexelArray::SourceDataFormat::Float32:
++		return ConvertTexelArrayOutputDataInternalLevel4<SourceType, ImageConversionTypes::Float32>(sourceBuffer, (sourceBufferSizeInBytes / sizeof(SourceType)), targetImageFormat, targetDataFormat, targetBuffer, targetDataFormatError);
++	}
++	targetDataFormatError = true;
++	return false;
++}
++
++//----------------------------------------------------------------------------------------
++template<class SourceType, class ElementType>
++bool TextureFormatConversion::ConvertTexelArrayOutputDataInternalLevel4(const SourceType* sourceBuffer, size_t sourceBufferSize, ITexelArray::SourceImageFormat targetImageFormat, ITexelArray::SourceDataFormat targetDataFormat, void* targetBuffer, bool& targetDataFormatError)
++{
++	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
++	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
++	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
++	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
++	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
++	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
++	switch (targetImageFormat)
++	{
++	case ITexelArray::SourceImageFormat::R:
++	case ITexelArray::SourceImageFormat::X:
++		return ConvertTexelArrayOutputDataInternalFinal<SourceType, ImageConversionTypes::PixelR<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	case ITexelArray::SourceImageFormat::RG:
++	case ITexelArray::SourceImageFormat::XY:
++		return ConvertTexelArrayOutputDataInternalFinal<SourceType, ImageConversionTypes::PixelRG<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	case ITexelArray::SourceImageFormat::RGBA:
++		return ConvertTexelArrayOutputDataInternalFinal<SourceType, ImageConversionTypes::PixelRGBA<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	case ITexelArray::SourceImageFormat::XYZW:
++		return ConvertTexelArrayOutputDataInternalFinal<SourceType, ImageConversionTypes::DataVector4<ElementType>>(sourceBuffer, targetBuffer, sourceBufferSize);
++	}
++	targetDataFormatError = true;
++	return false;
++}
++
++//----------------------------------------------------------------------------------------
++template<class SourceType, class TargetType>
++bool TextureFormatConversion::ConvertTexelArrayOutputDataInternalFinal(const SourceType* sourceBuffer, void* targetBuffer, size_t sampleCount)
++{
++	ImageConversion::ConvertImageFormat(sourceBuffer, reinterpret_cast<TargetType*>(targetBuffer), sampleCount);
++	return true;
++}
++
++//----------------------------------------------------------------------------------------
++template<class ElementType>
++bool TextureFormatConversion::InternalLevel2<ElementType>::ConvertFrameBufferOutputData(void* targetBuffer, size_t targetBufferSizeInBytes, ITextureBuffer::SourceImageFormat imageFormat, ITextureBuffer::SourceDataFormat dataFormat, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo, bool& sourceDataFormatError, bool& targetDataFormatError)
++{
++	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
++	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
++	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
++	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
++	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
++	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
++	switch (imageFormat)
++	{
++	case ITextureBuffer::SourceImageFormat::R:
++	case ITextureBuffer::SourceImageFormat::X:
++		return TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::PixelR<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::SourceImageFormat::RG:
++	case ITextureBuffer::SourceImageFormat::XY:
++		return TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::PixelRG<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::SourceImageFormat::RGB:
++	case ITextureBuffer::SourceImageFormat::XYZ:
++		return TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::PixelRGB<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::SourceImageFormat::RGBA:
++		return TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::PixelRGBA<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::SourceImageFormat::BGR:
++		return TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::PixelBGR<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::SourceImageFormat::BGRA:
++		return TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::PixelBGRA<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::SourceImageFormat::XYZW:
++		return TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel3(static_cast<ImageConversionTypes::DataVector4<ElementType>*>(targetBuffer), targetBufferSizeInBytes, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	}
++	targetDataFormatError = true;
++	return false;
++}
++
++//----------------------------------------------------------------------------------------
++template<class TargetType>
++bool TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel3(TargetType* targetBuffer, size_t targetBufferSizeInBytes, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo, bool& sourceDataFormatError)
++{
++	switch (frameBufferInfo.dataFormat)
++	{
++	case ITextureBuffer::DataFormat::Int8:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Int8>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::Int16:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Int16>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::Int32:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Int32>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::UInt8:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UInt8>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::UInt16:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UInt16>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::UInt32:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UInt32>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::Norm8:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Norm8>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::Norm16:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Norm16>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::UNorm8:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UNorm8>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::UNorm16:
++	case ITextureBuffer::DataFormat::DepthUNorm16:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UNorm16>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::DepthUNorm24:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UNorm24>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::DepthUNorm24StencilUInt8:
++		if (frameBufferInfo.isStencilComponent)
++		{
++			return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UInt8>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++		}
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UNorm24>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::Float16:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Float16>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::Float32:
++	case ITextureBuffer::DataFormat::DepthFloat32:
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Float32>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	case ITextureBuffer::DataFormat::DepthFloat32StencilUInt8:
++		if (frameBufferInfo.isStencilComponent)
++		{
++			return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::UInt8>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++		}
++		return ConvertFrameBufferOutputDataInternalLevel4<TargetType, ImageConversionTypes::Float32>(targetBuffer, (targetBufferSizeInBytes / sizeof(TargetType)), imageOffsetInPixels, imageSizeToCopy, frameBufferInfo, sourceDataFormatError);
++	}
++	sourceDataFormatError = true;
++	return false;
++}
++
++//----------------------------------------------------------------------------------------
++template<class TargetType, class ElementType>
++bool TextureFormatConversion::ConvertFrameBufferOutputDataInternalLevel4(TargetType* targetBuffer, size_t targetBufferSize, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo, bool& sourceDataFormatError)
++{
++	// Note that we've deliberately consolidated binary equivalent types here. While it would be cleaner to pass our
++	// data formats separately from our pixel formats in all cases (IE, using DataVector3 for XYZ instead of PixelRGB),
++	// that leads to more unique template instances and makes more work for the compiler, which is already heavily taxed
++	// by the number of levels of template calls we have. There's no difference at runtime from combining them here. We
++	// keep the XYZW format using DataVector4, as that's critical to ensure the fourth element is not considered an
++	// alpha value, and therefore defaulted to 1, when performing conversion from a format that doesn't include alpha.
++	switch (frameBufferInfo.imageFormat)
++	{
++	case ITextureBuffer::ImageFormat::R:
++	case ITextureBuffer::ImageFormat::Depth:
++	case ITextureBuffer::ImageFormat::DepthAndStencil:
++	case ITextureBuffer::ImageFormat::X:
++		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::PixelR<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
++	case ITextureBuffer::ImageFormat::RG:
++	case ITextureBuffer::ImageFormat::XY:
++		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::PixelRG<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
++	case ITextureBuffer::ImageFormat::RGB:
++	case ITextureBuffer::ImageFormat::XYZ:
++		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::PixelRGB<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
++	case ITextureBuffer::ImageFormat::RGBA:
++		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::PixelRGBA<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
++	case ITextureBuffer::ImageFormat::BGR:
++		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::PixelBGR<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
++	case ITextureBuffer::ImageFormat::BGRA:
++		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::PixelBGRA<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
++	case ITextureBuffer::ImageFormat::XYZW:
++		return ConvertFrameBufferOutputDataInternalFinal(reinterpret_cast<const ImageConversionTypes::DataVector4<ElementType>*>(frameBufferInfo.dataBuffer), targetBuffer, targetBufferSize, imageOffsetInPixels, imageSizeToCopy, frameBufferInfo);
++	}
++	sourceDataFormatError = true;
++	return false;
++}
++
++//----------------------------------------------------------------------------------------
++template<class SourceType, class TargetType>
++bool TextureFormatConversion::ConvertFrameBufferOutputDataInternalFinal(const SourceType* sourceBuffer, TargetType* targetBuffer, size_t targetBufferSize, V2UInt32 imageOffsetInPixels, V2UInt32 imageSizeToCopy, const FrameBufferInfo& frameBufferInfo)
++{
++	// Transfer the image content, doing a direct copy where possible, and performing image element count and type
++	// conversions, and swizzling, where required.
++	V2UInt32 actualImageSize = frameBufferInfo.actualImageSize;
++	size_t entrySizeInBytes = frameBufferInfo.elementCount * frameBufferInfo.elementSizeInBytes;
++	size_t rowStrideTightlyPacked = entrySizeInBytes * actualImageSize.X();
++	size_t pixelStrideTightlyPacked = frameBufferInfo.elementSizeInBytes * frameBufferInfo.elementCount;
++	bool hasPaddingBetweenRows = frameBufferInfo.rowStrideInBytes != rowStrideTightlyPacked;
++	bool hasPaddingBetweenPixels = frameBufferInfo.pixelStrideInBytes != pixelStrideTightlyPacked;
++	if (frameBufferInfo.rowsAreReversed || hasPaddingBetweenRows || hasPaddingBetweenPixels || (imageSizeToCopy.X() != actualImageSize.X()) || (imageSizeToCopy.Y() != actualImageSize.Y()))
++	{
++		size_t copyWidth = imageSizeToCopy.X();
++		size_t copyHeight = imageSizeToCopy.Y();
++		size_t copyStartPosX = imageOffsetInPixels.X();
++		size_t copyStartPosY = imageOffsetInPixels.Y();
++		size_t sourceStartPosY = frameBufferInfo.rowsAreReversed ? (actualImageSize.Y() - 1 - copyStartPosY) : copyStartPosY;
++		size_t rowStrideSourceInBytes = frameBufferInfo.rowStrideInBytes;
++		size_t rowStrideTargetInSamples = copyWidth;
++		size_t pixelStrideSourceInBytes = frameBufferInfo.pixelStrideInBytes;
++		size_t pixelStrideTargetInBytes = sizeof(TargetType);
++		auto sourceRowWithOffset = reinterpret_cast<const SourceType*>(reinterpret_cast<const unsigned char*>(sourceBuffer) + frameBufferInfo.pixelOffsetInBytes + (sourceStartPosY * rowStrideSourceInBytes) + (copyStartPosX * pixelStrideSourceInBytes));
++		TargetType* targetRow = targetBuffer;
++		if (hasPaddingBetweenPixels)
++		{
++			if (!frameBufferInfo.rowsAreReversed)
++			{
++				for (size_t outputImageRowNo = 0; outputImageRowNo < copyHeight; ++outputImageRowNo)
++				{
++					ImageConversion::ConvertImageFormatSparse(sourceRowWithOffset, targetRow, copyWidth, pixelStrideSourceInBytes, pixelStrideTargetInBytes);
++					sourceRowWithOffset = reinterpret_cast<const SourceType*>(reinterpret_cast<const unsigned char*>(sourceRowWithOffset) + rowStrideSourceInBytes);
++					targetRow += rowStrideTargetInSamples;
++				}
++			}
++			else
++			{
++				for (size_t outputImageRowNo = 0; outputImageRowNo < copyHeight; ++outputImageRowNo)
++				{
++					ImageConversion::ConvertImageFormatSparse(sourceRowWithOffset, targetRow, copyWidth, pixelStrideSourceInBytes, pixelStrideTargetInBytes);
++					sourceRowWithOffset = reinterpret_cast<const SourceType*>(reinterpret_cast<const unsigned char*>(sourceRowWithOffset) - rowStrideSourceInBytes);
++					targetRow += rowStrideTargetInSamples;
++				}
++			}
++		}
++		else
++		{
++			if (!frameBufferInfo.rowsAreReversed)
++			{
++				for (size_t outputImageRowNo = 0; outputImageRowNo < copyHeight; ++outputImageRowNo)
++				{
++					ImageConversion::ConvertImageFormat(sourceRowWithOffset, targetRow, copyWidth);
++					sourceRowWithOffset = reinterpret_cast<const SourceType*>(reinterpret_cast<const unsigned char*>(sourceRowWithOffset) + rowStrideSourceInBytes);
++					targetRow += rowStrideTargetInSamples;
++				}
++			}
++			else
++			{
++				for (size_t outputImageRowNo = 0; outputImageRowNo < copyHeight; ++outputImageRowNo)
++				{
++					ImageConversion::ConvertImageFormat(sourceRowWithOffset, targetRow, copyWidth);
++					sourceRowWithOffset = reinterpret_cast<const SourceType*>(reinterpret_cast<const unsigned char*>(sourceRowWithOffset) - rowStrideSourceInBytes);
++					targetRow += rowStrideTargetInSamples;
++				}
++			}
++		}
++	}
++	else
++	{
++		ImageConversion::ConvertImageFormat(sourceBuffer, targetBuffer, targetBufferSize);
++	}
++	return true;
++}
++
++} // namespace cobalt::graphics
+diff --git a/Libraries/Internal/TextureFormatConversion/TextureFormatConversionFloat.cpp b/Libraries/Internal/TextureFormatConversion/TextureFormatConversionFloat.cpp
+new file mode 100644
+index 0000000..164ab02
+--- /dev/null
++++ b/Libraries/Internal/TextureFormatConversion/TextureFormatConversionFloat.cpp
+@@ -0,0 +1,10 @@
++// Copyright (c) 2026 Maptek Pty Ltd
++// Licensed under the MIT License
++#include "TextureFormatConversion.inl"
++#include <cstring>
++namespace cobalt::graphics {
++
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Float16>;
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Float32>;
++
++} // namespace cobalt::graphics
+diff --git a/Libraries/Internal/TextureFormatConversion/TextureFormatConversionInt.cpp b/Libraries/Internal/TextureFormatConversion/TextureFormatConversionInt.cpp
+new file mode 100644
+index 0000000..ed9fe98
+--- /dev/null
++++ b/Libraries/Internal/TextureFormatConversion/TextureFormatConversionInt.cpp
+@@ -0,0 +1,11 @@
++// Copyright (c) 2026 Maptek Pty Ltd
++// Licensed under the MIT License
++#include "TextureFormatConversion.inl"
++#include <cstring>
++namespace cobalt::graphics {
++
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Int8>;
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Int16>;
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Int32>;
++
++} // namespace cobalt::graphics
+diff --git a/Libraries/Internal/TextureFormatConversion/TextureFormatConversionNorm.cpp b/Libraries/Internal/TextureFormatConversion/TextureFormatConversionNorm.cpp
+new file mode 100644
+index 0000000..1012d62
+--- /dev/null
++++ b/Libraries/Internal/TextureFormatConversion/TextureFormatConversionNorm.cpp
+@@ -0,0 +1,11 @@
++// Copyright (c) 2026 Maptek Pty Ltd
++// Licensed under the MIT License
++#include "TextureFormatConversion.inl"
++#include <cstring>
++namespace cobalt::graphics {
++
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Norm8>;
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Norm16>;
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::Norm32>;
++
++} // namespace cobalt::graphics
+diff --git a/Libraries/Internal/TextureFormatConversion/TextureFormatConversionUInt.cpp b/Libraries/Internal/TextureFormatConversion/TextureFormatConversionUInt.cpp
+new file mode 100644
+index 0000000..f49ac19
+--- /dev/null
++++ b/Libraries/Internal/TextureFormatConversion/TextureFormatConversionUInt.cpp
+@@ -0,0 +1,11 @@
++// Copyright (c) 2026 Maptek Pty Ltd
++// Licensed under the MIT License
++#include "TextureFormatConversion.inl"
++#include <cstring>
++namespace cobalt::graphics {
++
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::UInt8>;
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::UInt16>;
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::UInt32>;
++
++} // namespace cobalt::graphics
+diff --git a/Libraries/Internal/TextureFormatConversion/TextureFormatConversionUNorm.cpp b/Libraries/Internal/TextureFormatConversion/TextureFormatConversionUNorm.cpp
+new file mode 100644
+index 0000000..6f862eb
+--- /dev/null
++++ b/Libraries/Internal/TextureFormatConversion/TextureFormatConversionUNorm.cpp
+@@ -0,0 +1,11 @@
++// Copyright (c) 2026 Maptek Pty Ltd
++// Licensed under the MIT License
++#include "TextureFormatConversion.inl"
++#include <cstring>
++namespace cobalt::graphics {
++
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::UNorm8>;
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::UNorm16>;
++template class TextureFormatConversion::InternalLevel2<ImageConversionTypes::UNorm32>;
++
++} // namespace cobalt::graphics
+-- 
+2.56.1
+

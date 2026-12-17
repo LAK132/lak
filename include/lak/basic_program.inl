@@ -260,6 +260,11 @@ lak::result<lak::strong_ref<LAK_BASIC_PROGRAM(window_instance<WINDOW_CLASS>)>,
 		  "software rendering was not enabled");
 #endif
 
+#if !(defined(LAK_ENABLE_SOFTRENDER) || defined(LAK_ENABLE_OPENGL) ||         \
+      defined(LAK_ENABLE_COBALT))
+#	error No renderer selected
+#endif
+
 	// backend priority: (forced software >) cobalt > opengl > software
 	return
 #if defined(LAK_ENABLE_COBALT) && !defined(LAK_ENABLE_SOFTRENDER)

@@ -117,5 +117,11 @@ stdenv.mkDerivation (finalAttrs: {
 	postFixup = lib.optionalString (stdenv.hostPlatform.isUnix && subprojects.needsVulkan) (lib.strings.join " " (lib.forEach vulkanInstallTargets (b: ''
 		wrapProgram "$out/bin/${b}" \
 			--set LD_LIBRARY_PATH "${lib.makeLibraryPath [ pkgs.vulkan-loader ]}"
-	'')));
+	''))) + lib.optionalString stdenv.hostPlatform.isMinGW ''
+		mkdir -p "$out/lib"
+		mkdir -p "$out/bin"
+		find "$out/lib" -name \*.dll -exec cp -f -t "$out/bin" {} \;
+		find "$out/bin" -name \*.dll.a -exec rm -f {} \;
+		rm -rf "$out/lib"
+	'';
 })

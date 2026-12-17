@@ -9,6 +9,15 @@ namespace lak
 {
 	uintptr_t load_library(const char *name,
 	                       lak::span<const lak::fs::path> search_paths);
+	inline uintptr_t load_library(lak::span<const char *const> names,
+	                              lak::span<const lak::fs::path> search_paths)
+	{
+		for (const char *name : names)
+			if (uintptr_t result = lak::load_library(name, search_paths);
+			    result != 0)
+				return result;
+		return 0;
+	}
 
 	void unload_library(uintptr_t library);
 

@@ -1,0 +1,104 @@
+From b05cce9a58546acb912b2ed0498859ac4e958445 Mon Sep 17 00:00:00 2001
+From: LAK132 <lakridesagain@gmail.com>
+Date: Fri, 18 Dec 2026 00:54:49 +1030
+Subject: [PATCH] Remove C++17 gating for std::filesystem usage
+
+---
+ Libraries/Cobalt/Logging/LogTargetFile.h   |  4 ---
+ Libraries/Cobalt/Logging/LogTargetFile.inl | 42 ++++------------------
+ 2 files changed, 7 insertions(+), 39 deletions(-)
+
+diff --git a/Libraries/Cobalt/Logging/LogTargetFile.h b/Libraries/Cobalt/Logging/LogTargetFile.h
+index 5934756..59477b8 100644
+--- a/Libraries/Cobalt/Logging/LogTargetFile.h
++++ b/Libraries/Cobalt/Logging/LogTargetFile.h
+@@ -2,9 +2,7 @@
+ // Licensed under the MIT License
+ #pragma once
+ #include "ILogTarget.h"
+-#if (defined(__cplusplus) && (__cplusplus >= 201703L)) || (defined(_MSVC_LANG) && (_MSVC_LANG >= 201703L))
+ #include <filesystem>
+-#endif
+ #include <fstream>
+ #include <string>
+ namespace cobalt { namespace logging {
+@@ -22,9 +20,7 @@ public:
+ 	// File methods
+ 	inline bool OpenLogFile(const std::string& filePath, bool append = true);
+ 	inline bool OpenLogFile(const std::wstring& filePath, bool append = true);
+-#if (defined(__cplusplus) && (__cplusplus >= 201703L)) || (defined(_MSVC_LANG) && (_MSVC_LANG >= 201703L))
+ 	inline bool OpenLogFile(const std::filesystem::path& filePath, bool append = true);
+-#endif
+ 	inline void CloseLogFile();
+ 	inline void FlushAfterWrite(ILogger::SeverityFilter FlushFilter);
+ 
+diff --git a/Libraries/Cobalt/Logging/LogTargetFile.inl b/Libraries/Cobalt/Logging/LogTargetFile.inl
+index 36ed46d..993a830 100644
+--- a/Libraries/Cobalt/Logging/LogTargetFile.inl
++++ b/Libraries/Cobalt/Logging/LogTargetFile.inl
+@@ -34,31 +34,18 @@ void LogTargetFile::Delete()
+ //----------------------------------------------------------------------------------------------------------------------
+ bool LogTargetFile::OpenLogFile(const std::string& filePath, bool append)
+ {
+-#ifdef _WIN32
+-	return OpenLogFile(UTF8ToNativeWideString(filePath), append);
+-#else
+-	// Close the log file if it is already open
+-	CloseLogFile();
+-
+-	// Attempt to open the target file
+-	std::ios::openmode openMode = std::ios::out | (append ? std::ios::app : std::ios::trunc);
+-	_logFile.clear();
+-	_logFile.open(filePath, openMode);
+-	if (!_logFile.is_open())
+-	{
+-		return false;
+-	}
+-
+-	// Flag that the target file has been opened
+-	_fileOpened = true;
+-	return true;
+-#endif
++	return OpenLogFile(std::filesystem::path(filePath), append);
+ }
+ 
+ //----------------------------------------------------------------------------------------------------------------------
+ bool LogTargetFile::OpenLogFile(const std::wstring& filePath, bool append)
+ {
+-#ifdef _WIN32
++	return OpenLogFile(std::filesystem::path(filePath), append);
++}
++
++//----------------------------------------------------------------------------------------------------------------------
++bool LogTargetFile::OpenLogFile(const std::filesystem::path& filePath, bool append)
++{
+ 	// Close the log file if it is already open
+ 	CloseLogFile();
+ 
+@@ -74,23 +61,8 @@ bool LogTargetFile::OpenLogFile(const std::wstring& filePath, bool append)
+ 	// Flag that the target file has been opened
+ 	_fileOpened = true;
+ 	return true;
+-#else
+-	return OpenLogFile(NativeWideStringToUTF8(filePath), append);
+-#endif
+ }
+ 
+-//----------------------------------------------------------------------------------------------------------------------
+-#if (defined(__cplusplus) && (__cplusplus >= 201703L)) || (defined(_MSVC_LANG) && (_MSVC_LANG >= 201703L))
+-bool LogTargetFile::OpenLogFile(const std::filesystem::path& filePath, bool append)
+-{
+-#ifdef _WIN32
+-	return OpenLogFile(filePath.wstring(), append);
+-#else
+-	return OpenLogFile(filePath.string(), append);
+-#endif
+-}
+-#endif
+-
+ //----------------------------------------------------------------------------------------------------------------------
+ void LogTargetFile::CloseLogFile()
+ {
+-- 
+2.56.1
+

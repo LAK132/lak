@@ -17,7 +17,8 @@ lak::cobalt::renderer_plugin_func lak::cobalt::vk_get_renderer_plugin()
 			return result;
 		}();
 #if defined(LAK_OS_WINDOWS)
-		uintptr_t library = lak::load_library("VulkanRenderer.dll", paths);
+		uintptr_t library = lak::load_library(
+		  {"VulkanRenderer.dll", "libVulkanRenderer.dll"}, paths);
 #elif defined(LAK_OS_LINUX)
 		uintptr_t library = lak::load_library("libVulkanRenderer.so", paths);
 #elif defined(LAK_OS_APPLE)

@@ -17,7 +17,8 @@ lak::cobalt::renderer_plugin_func lak::cobalt::ogl3_get_renderer_plugin()
 			return result;
 		}();
 #if defined(LAK_OS_WINDOWS)
-		uintptr_t library = lak::load_library("OpenGL3Renderer.dll", paths);
+		uintptr_t library = lak::load_library(
+		  {"OpenGL3Renderer.dll", "libOpenGL3Renderer.dll"}, paths);
 #elif defined(LAK_OS_LINUX)
 		uintptr_t library = lak::load_library("libOpenGL3Renderer.so", paths);
 #elif defined(LAK_OS_APPLE)

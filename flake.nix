@@ -31,11 +31,9 @@
 
 			options-windows = default-options //
 				(meson2nix.makeCombo "lak_backend" "win32") //
-				# :TODO: cobalt is currently too chunky to cross compile
-				(meson2nix.makeArray "lak_renderer" ["softrender" "opengl"]) //
 				(meson2nix.makeArray "cobalt_support" ["Win32"]) //
 				(meson2nix.makeArray "cobalt_renderer" [
-					"Direct3D11"
+					# "Direct3D11" # missing enums under mingw
 					# "Direct3D12" # requires mc.exe
 					"OpenGL3"
 					"OpenGL4"
@@ -79,7 +77,9 @@
 				localSystem = system;
 				crossSystem = crossSystem;
 			};
-			pkgs-windows-x86_64  = cross-pkgs pkgs.lib.systems.examples.mingw-ucrt-x86_64;
+			# use llvm specifically to work around an issue with std::regex blowing
+			# up the stack with gcc
+			pkgs-windows-x86_64  = cross-pkgs pkgs.lib.systems.examples.mingw-ucrt-x86_64-llvm;
 			pkgs-windows-aarch64 = cross-pkgs pkgs.lib.systems.examples.mingw-ucrt-aarch64;
 			pkgs-linux-x86_64    = cross-pkgs pkgs.lib.systems.examples.gnu64;
 			pkgs-linux-aarch64   = cross-pkgs pkgs.lib.systems.examples.aarch64-multiplatform;
