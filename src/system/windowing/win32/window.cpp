@@ -207,7 +207,11 @@ lak::result<lak::window_handle *, lak::u8string> lak::create_window(
 		  win32_error_string(L"ChoosePixelFormat"))};
 	}
 
-	::SetPixelFormat(handle->_device_context, iformat, &format);
+	if (!::SetPixelFormat(handle->_device_context, iformat, &format))
+	{
+		return lak::err_t{lak::fmt<u8"Failed to set pixel format: {}">(
+		  win32_error_string(L"SetPixelFormat"))};
+	}
 
 	auto &context           = handle->gc.emplace<lak::opengl_context>();
 	context.platform_handle = ::wglCreateContext(handle->_device_context);

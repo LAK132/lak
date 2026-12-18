@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <numbers>
 #include <tuple>
 
 namespace lak
@@ -152,8 +153,9 @@ namespace lak
 			return {
 			  std::atan2(value_type(2) * ((w * x) + (y * z)),
 			             value_type(1) - (value_type(2) * ((x * x) + (y * y)))),
-			  std::fabs(sy) >= value_type(1) ? std::copysign(value_type(M_PI_2), sy)
-			                                 : std::asin(sy),
+			  std::fabs(sy) >= value_type(1)
+			    ? std::copysign(value_type(2) * std::numbers::pi_v<value_type>, sy)
+			    : std::asin(sy),
 			  std::atan2(value_type(2) * ((w * z) + (x * y)),
 			             value_type(1) - (value_type(2) * ((y * y) + (z * z))))};
 		}

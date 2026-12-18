@@ -264,6 +264,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
 			case WM_SYSCOMMAND:
 				if (WPARAM w = wParam & 0xFFF0; w == SC_MOVE || w == SC_SIZE)
 				{
+					if (lak::_platform_instance->wine) break;
 					lak::_platform_instance->platform_events.push_back(
 					  MSG{hWnd, Msg, wParam, lParam});
 					return false;
@@ -321,10 +322,10 @@ bool init_opengl()
 	                NULL,
 	                lak::_platform_instance->handle,
 	                NULL);
-
 	if (!hwnd)
 	{
-		ERROR("Failed to create dummy window for initialising OpenGL");
+		ERROR("Failed to create dummy window for initialising OpenGL: ",
+		      win32_error_string(L"CreateWindowW"));
 		return false;
 	}
 	DEFER(DestroyWindow(hwnd));
@@ -334,10 +335,10 @@ bool init_opengl()
 	auto hdc = GetDC(hwnd);
 	DEFER(ReleaseDC(hwnd, hdc));
 
-	PIXELFORMATDESCRIPTOR format;
-	format.nSize    = sizeof(format);
-	format.nVersion = 1;
-	format.dwFlags  = (PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL);
+	PIXELFORMATDESCRIPTOR format = {};
+	format.nSize                 = sizeof(format);
+	format.nVersion              = 1;
+	format.dwFlags               = (PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL);
 	// if (config.double_buffer)
 	// {
 	//   format.dwFlags |= PFD_DOUBLEBUFFER;
@@ -370,16 +371,29 @@ bool init_opengl()
 	// format.cDepthBits      = config.depth_size;
 	// format.cStencilBits    = config.stencil_size;
 
-	SetPixelFormat(hdc, ChoosePixelFormat(hdc, &format), &format);
-
-	auto hglrc = wglCreateContext(hdc);
-	DEFER(wglDeleteContext(hglrc));
-
-	if (!hglrc)
+	int format_index = ChoosePixelFormat(hdc, &format);
+	if (!format_index)
 	{
-		ERROR("Failed to create OpenGL context");
+		ERROR("Failed to get a pixel format: ",
+		      win32_error_string(L"ChoosePixelFormat"));
 		return false;
 	}
+
+	if (!SetPixelFormat(hdc, format_index, &format))
+	{
+		ERROR("Failed to set pixel format: ",
+		      win32_error_string(L"SetPixelFormat"));
+		return false;
+	}
+
+	auto hglrc = wglCreateContext(hdc);
+	if (!hglrc)
+	{
+		ERROR("Failed to create OpenGL context: ",
+		      win32_error_string(L"wglCreateContext"));
+		return false;
+	}
+	DEFER(wglDeleteContext(hglrc));
 
 	wglMakeCurrent(hdc, hglrc);
 	DEFER(wglMakeCurrent(hdc, NULL));
@@ -464,6 +478,16 @@ bool lak::platform_init()
 		win32_error_popup(L"RegiserClassW");
 		// :TODO: get a proper error message from windows?
 		return false;
+	}
+
+	{
+		HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+		if (ntdll)
+			lak::_platform_instance->wine =
+			  GetProcAddress(ntdll, "wine_get_version") != nullptr;
+		if (lak::_platform_instance->wine)
+			lak::_platform_instance->wayland =
+			  GetModuleHandleW(L"winewayland.drv") != nullptr;
 	}
 
 #ifdef LAK_ENABLE_OPENGL

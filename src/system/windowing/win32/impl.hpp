@@ -21,6 +21,8 @@ namespace lak
 		HINSTANCE handle;
 		WNDCLASSW window_class;
 		ATOM window_class_atom;
+		bool wine                       = false;
+		bool wayland                    = false;
 		mutable bool opengl_initialised = false;
 		mutable lak::buffer<MSG, 0x100> platform_events;
 	};

@@ -55,6 +55,12 @@ option('toolchain_license_files',
 	yield: true,
 )
 
+option('static_stdlib',
+	type: 'boolean',
+	value: false,
+	yield: true,
+)
+
 # testing options
 
 option('lak_enable_tests',

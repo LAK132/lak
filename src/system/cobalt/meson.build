@@ -149,7 +149,7 @@ if get_option('lak_install_targets').contains('cobalt')
 endif
 
 vis_hidden = '-fvisibility=hidden'
-if meson.get_compiler('cpp').has_argument(vis_hidden)
+if cxx.has_argument(vis_hidden)
 	cobalt_opts.append_compile_args('cpp', vis_hidden)
 endif
 if host_machine.system() == 'darwin' and meson.get_compiler('objcpp').has_argument(vis_hidden)
@@ -160,7 +160,7 @@ if host_machine.system() == 'darwin'
 	cobalt_opts.append_compile_args('objcpp', '-Wno-builtin-macro-redefined')
 endif
 
-if meson.get_compiler('cpp').get_id() == 'msvc'
+if cxx.get_id() == 'msvc'
 	if lak_cobalt_enabled_renderers.contains('Direct3D12')
 		cobalt_opts.append_link_args(
 			'/DEF:@0@'.format(cobalt_source_root/'External'/'Direct3D12Libraries'/'PixEvents'/'WinPixEventRuntime.def'),
@@ -173,40 +173,62 @@ if meson.get_compiler('cpp').get_id() == 'msvc'
 			target: 'vulkan',
 		)
 	endif
+endif
 
-	if get_option('debug')
-		if ['static_from_buildtype', 'mt', 'mtd'].contains(get_option('b_vscrt'))
+if static_language_runtime
+	if cxx.get_id() == 'msvc'
+		if get_option('debug')
 			cobalt_opts.set_override_option('b_vscrt', 'mtd')
 			cobalt_opts.append_compile_args('c', '/MTd')
 			cobalt_opts.append_compile_args('cpp', '/MTd')
-		elif ['from_buildtype', 'md', 'mdd'].contains(get_option('b_vscrt'))
-			cobalt_opts.set_override_option('b_vscrt', 'mdd')
-			cobalt_opts.append_compile_args('c', '/MDd')
-			cobalt_opts.append_compile_args('cpp', '/MDd')
+		else
+			if get_option('b_vscrt') == 'mtd'
+				cobalt_opts.set_override_option('b_vscrt', 'mtd')
+				cobalt_opts.append_compile_args('c', '/MTd')
+				cobalt_opts.append_compile_args('cpp', '/MTd')
+			else
+				cobalt_opts.set_override_option('b_vscrt', 'mt')
+				cobalt_opts.append_compile_args('c', '/MT')
+				cobalt_opts.append_compile_args('cpp', '/MT')
+			endif
 		endif
 	else
-		if ['static_from_buildtype', 'mt'].contains(get_option('b_vscrt'))
-			cobalt_opts.set_override_option('b_vscrt', 'mt')
-			cobalt_opts.append_compile_args('c', '/MT')
-			cobalt_opts.append_compile_args('cpp', '/MT')
-		elif ['from_buildtype', 'md'].contains(get_option('b_vscrt'))
-			cobalt_opts.set_override_option('b_vscrt', 'md')
-			cobalt_opts.append_compile_args('c', '/MD')
-			cobalt_opts.append_compile_args('cpp', '/MD')
-		elif ['mtd'].contains(get_option('b_vscrt'))
-			cobalt_opts.set_override_option('b_vscrt', 'mtd')
-			cobalt_opts.append_compile_args('c', '/MTd')
-			cobalt_opts.append_compile_args('cpp', '/MTd')
-		elif ['mdd'].contains(get_option('b_vscrt'))
+		if cxx.has_link_argument('-static')
+			cobalt_opts.append_compile_args('c', '-static')
+			cobalt_opts.append_compile_args('cpp', '-static')
+		endif
+		if cxx.has_link_argument('-static-libstdc++')
+			cobalt_opts.append_compile_args('c', '-static-libstdc++')
+			cobalt_opts.append_compile_args('cpp', '-static-libstdc++')
+		endif
+		if cxx.has_link_argument('-static-libgcc')
+			cobalt_opts.append_compile_args('c', '-static-libgcc')
+			cobalt_opts.append_compile_args('cpp', '-static-libgcc')
+		endif
+	endif
+else
+	if cxx.get_id() == 'msvc'
+		if get_option('debug')
 			cobalt_opts.set_override_option('b_vscrt', 'mdd')
 			cobalt_opts.append_compile_args('c', '/MDd')
 			cobalt_opts.append_compile_args('cpp', '/MDd')
+		else
+			if get_option('b_vscrt') == 'mdd'
+				cobalt_opts.set_override_option('b_vscrt', 'mdd')
+				cobalt_opts.append_compile_args('c', '/MDd')
+				cobalt_opts.append_compile_args('cpp', '/MDd')
+			else
+				cobalt_opts.set_override_option('b_vscrt', 'md')
+				cobalt_opts.append_compile_args('c', '/MD')
+				cobalt_opts.append_compile_args('cpp', '/MD')
+			endif
 		endif
+	else
 	endif
 endif
 
 disabled_warnings = []
-if meson.get_compiler('cpp').get_id() == 'gcc'
+if cxx.get_id() == 'gcc'
 	disabled_warnings = [
 		'-Wno-delete-non-virtual-dtor',
 		'-Wno-cast-function-type',
@@ -228,7 +250,7 @@ if meson.get_compiler('cpp').get_id() == 'gcc'
 		'-Wno-unused-variable',
 		'-Wno-zero-as-null-pointer-constant',
 	]
-elif meson.get_compiler('cpp').get_id() == 'clang'
+elif cxx.get_id() == 'clang'
 	disabled_warnings = [
 		'-Wno-unknown-warning-option',
 		'-Wno-c++98-compat',
@@ -267,8 +289,9 @@ elif meson.get_compiler('cpp').get_id() == 'clang'
 		'-Wno-unused-variable',
 		'-Wno-unused-private-field',
 		'-Wno-zero-as-null-pointer-constant',
+		'-Wno-delete-non-abstract-non-virtual-dtor',
 	]
-elif meson.get_compiler('cpp').get_id() == 'msvc'
+elif cxx.get_id() == 'msvc'
 	disabled_warnings = [
 		'-Wv:19.50.35718',
 		'-wd4061',

@@ -10,7 +10,7 @@
 	meson2nix,
 	overrideOptions ? {},
 	extraMesonFlags ? [],
-	preferStatic ? false,
+	staticStdlib ? false,
 }:
 
 let
@@ -98,19 +98,10 @@ stdenv.mkDerivation (finalAttrs: {
 		vulkan-loader
 	]);
 
-	NIX_CFLAGS_LINK = lib.optionalString (stdenv.hostPlatform.isWindows && preferStatic) (
-		if (stdenv.cc.isGNU or false) || ((stdenv.cc.isClang or false) && ((stdenv.cc.libcxx or null) == null)) then
-			"-static -static-libgcc -static-libstdc++"
-		else if (stdenv.cc.isClang or false) && ((stdenv.cc.libcxx or null) != null) then
-			"-static"
-		else
-			""
-	);
-
 	mesonFlags =
 		options.mesonFlags ++
-		(lib.optionals preferStatic [(lib.mesonOption "prefer_static" "true")]) ++
-		extraMesonFlags;
+		extraMesonFlags ++
+		(lib.optionals staticStdlib [(lib.mesonOption "static_stdlib" "true")]);
 
 	postPatch = subprojects.postPatch;
 

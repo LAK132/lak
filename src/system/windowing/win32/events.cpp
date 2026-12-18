@@ -576,15 +576,7 @@ bool handle_size_move_event(lak::window_handle *handle, const MSG &msg)
 	{
 		case WM_WINDOWPOSCHANGED:
 		{
-			auto pos = reinterpret_cast<WINDOWPOS *>(msg.lParam);
-
-			handle->_window_start.left   = pos->x;
-			handle->_window_start.top    = pos->y;
-			handle->_window_start.right  = pos->x + pos->cx;
-			handle->_window_start.bottom = pos->y + pos->cy;
-
 			lak::window_handle_resize(handle);
-
 			return false;
 		}
 

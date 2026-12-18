@@ -51,6 +51,28 @@ compilers = {
 }
 cxx = compilers['host']['cpp']
 
+static_language_runtime = get_option('static_stdlib') or ['mt', 'mtd', 'static_from_buidtype'].contains(get_option('b_vscrt'))
+if static_language_runtime and cxx.get_id() != 'msvc'
+	if cxx.has_link_argument('-static')
+		add_project_link_arguments(
+			'-static',
+			language: ['c', 'cpp'],
+			native: false)
+	endif
+	if cxx.has_link_argument('-static-libstdc++')
+		add_project_link_arguments(
+			'-static-libstdc++',
+			language: ['c', 'cpp'],
+			native: false)
+	endif
+	if cxx.has_link_argument('-static-libgcc')
+		add_project_link_arguments(
+			'-static-libgcc',
+			language: ['c', 'cpp'],
+			native: false)
+	endif
+endif
+
 lak_natvis = meson.project_source_root()/'.natvis'
 
 lak_reflection_argument = []

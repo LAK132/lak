@@ -10,12 +10,58 @@
 	outputs = { self, nixpkgs, lak-meson2nix }:
 	let
 		lib = nixpkgs.lib;
-		forAllSystems = lib.genAttrs lib.platforms.linux;
-	in
-	{
-		packages = forAllSystems (system:
+
+		nativeSystems = lib.platforms.linux ++ lib.platforms.darwin ++ lib.platforms.windows;
+		forAllNativeSystems = lib.genAttrs nativeSystems;
+		crossSystems = {
+			"cross-x86_64-linux" = lib.systems.examples.gnu64;
+			"cross-aarch64-linux" = lib.systems.examples.aarch64-multiplatform;
+			# use llvm specifically to work around an issue with std::regex blowing
+			# up the stack with gcc
+			"cross-x86_64-windows" = lib.systems.examples.mingw-ucrt-x86_64-llvm;
+			"cross-aarch64-windows" = lib.systems.examples.mingw-ucrt-aarch64;
+		};
+		forAllCrossSystems = x: builtins.mapAttrs x crossSystems;
+
+		forAllPackages = packages:
+			forAllNativeSystems (buildSystem:
+				(packages buildSystem buildSystem) //
+				(forAllCrossSystems (hostShort: hostSystem:
+					packages buildSystem hostSystem)));
+		forAllApps = packages: apps:
+			(forAllNativeSystems (buildSystem:
+				(apps packages.${buildSystem}) //
+				(forAllCrossSystems (hostShort: hostSystem:
+					apps packages.${buildSystem}.${hostShort}))));
+
+		programs = {
+			ball-game     = "roll the ball around to collect all the coins";
+			lisk-repl     = "lisk repl";
+
+			# demo programs
+			basic_program = "basic program (demo)";
+			colour-demo   = "colour demo (demo)";
+			hello-cobalt  = "hello cobalt (demo)";
+
+			# file viewers
+			mdc-view      = "MDC raw image viewer";
+			nbt-view      = "NBT file viewer";
+			tiff-view     = "TIFF image viewer";
+			x3f-view      = "X3F raw image viewer";
+
+			# conversion utilities
+			asc2csv       = "ASC to CSV converter";
+			ebnf2cpp      = "eBNF to C++ converter";
+			mdc2png       = "MDC to PNG converter";
+			options2nix   = "meson options to nix attr converter";
+			wrap2nix      = "meson wrap to nix attr converter";
+
+			lak_test      = "lak:: test suite";
+		};
+
+		packages = forAllPackages (buildSystem: hostSystem:
 		let
-			meson2nix = lak-meson2nix.packages.${system}.meson2nix;
+			meson2nix = lak-meson2nix.packages.${buildSystem}.meson2nix;
 
 			default-options =
 				(meson2nix.makeBool "lak_enable_tests" true) //
@@ -27,7 +73,9 @@
 				(meson2nix.makeBool "lak_enable_imgui" true) //
 				(meson2nix.makeBool "lak_enable_stb" true) //
 				(meson2nix.makeBool "lak_enable_stb_image" true) //
-				(meson2nix.makeBool "lak_enable_stb_image_write" true);
+				(meson2nix.makeBool "lak_enable_stb_image_write" true) //
+				(if programs != null
+					then (meson2nix.makeArray "lak_install_targets" ((lib.attrNames programs) ++ ["cobalt"])) else {});
 
 			options-windows = default-options //
 				(meson2nix.makeCombo "lak_backend" "win32") //
@@ -72,50 +120,71 @@
 				(meson2nix.makeArray "cobalt_support" ["AppKit"]) //
 				(meson2nix.makeArray "cobalt_renderer" ["OpenGL3" "Vulkan"]);
 
-			pkgs = nixpkgs.legacyPackages.${system};
-			cross-pkgs = crossSystem: import nixpkgs {
-				localSystem = system;
-				crossSystem = crossSystem;
-			};
-			# use llvm specifically to work around an issue with std::regex blowing
-			# up the stack with gcc
-			pkgs-windows-x86_64  = cross-pkgs pkgs.lib.systems.examples.mingw-ucrt-x86_64-llvm;
-			pkgs-windows-aarch64 = cross-pkgs pkgs.lib.systems.examples.mingw-ucrt-aarch64;
-			pkgs-linux-x86_64    = cross-pkgs pkgs.lib.systems.examples.gnu64;
-			pkgs-linux-aarch64   = cross-pkgs pkgs.lib.systems.examples.aarch64-multiplatform;
+			buildPackages = nixpkgs.legacyPackages.${buildSystem};
+			hostPackages =
+				if buildSystem == hostSystem
+				then buildPackages
+				else import nixpkgs { localSystem = buildSystem; crossSystem = hostSystem; };
 
+			staticStdlib = hostPackages.stdenv.hostPlatform.isMinGW && hostPackages.stdenv.hostPlatform.libc == "ucrt";
 			overrideOptions =
-				if pkgs.stdenv.hostPlatform.isWindows then options-windows else
-				if pkgs.stdenv.hostPlatform.isLinux then options-linux else
-				if pkgs.stdenv.hostPlatform.isDarwin then options-darwin else
-				{};
+				if hostPackages.stdenv.hostPlatform.isWindows
+					then (if staticStdlib
+						then options-windows // (static-windows-options hostPackages)
+						else options-windows)
+				else if hostPackages.stdenv.hostPlatform.isLinux
+					then options-linux
+				else if hostPackages.stdenv.hostPlatform.isDarwin
+					then options-darwin
+				else
+					{};
+
+			lak = hostPackages.callPackage ./package.nix {
+				inherit meson2nix overrideOptions staticStdlib;
+			};
 		in
 		{
-			meson2nix = pkgs.callPackage ./nix/meson2nix.nix {};
-			lak = pkgs.callPackage ./package.nix {
-				inherit meson2nix overrideOptions;
-			};
-			lak-windows-x86_64 = pkgs-windows-x86_64.callPackage ./package.nix {
-				inherit meson2nix;
-				overrideOptions = options-windows //
-					(static-windows-options pkgs-windows-x86_64);
-				preferStatic = true;
-			};
-			lak-windows-aarch64 = pkgs-windows-aarch64.callPackage ./package.nix {
-				inherit meson2nix;
-				overrideOptions = options-windows //
-					(static-windows-options pkgs-windows-aarch64);
-				preferStatic = true;
-			};
-			lak-linux-x86_64 = pkgs-linux-x86_64.callPackage ./package.nix {
-				inherit meson2nix;
-				overrideOptions = options-linux;
-			};
-			lak-linux-aarch64 = pkgs-linux-aarch64.callPackage ./package.nix {
-				inherit meson2nix;
-				overrideOptions = options-linux;
-			};
-			default = self.packages.${system}.lak;
+			inherit buildSystem buildPackages hostSystem hostPackages;
+
+			meson2nix = hostPackages.callPackage ./nix/meson2nix.nix {};
+
+			inherit lak;
+			default = lak;
 		});
+
+		apps =
+			(forAllApps packages (pkgs:
+				builtins.mapAttrs (name: desc:
+				let
+					hostPlatform = pkgs.hostPackages.stdenv.hostPlatform;
+					exe = hostPlatform.extensions.executable;
+					emu = hostPlatform.emulator (pkgs.buildPackages // {
+						winePackagesFor = _: {
+							minimal = pkgs.buildPackages.wineWow64Packages.stable;
+						};
+					});
+					wrapped = pkgs.buildPackages.writeShellScriptBin "${name}" ''
+						export WINEPREFIX=$(mktemp -d "''${XDG_RUNTIME_DIR:-/tmp}/lak-${name}.XXXXXX")
+						cleanup() {
+							rm -rf "$WINEPREFIX"
+						}
+						trap cleanup EXIT
+						export WINEDLLOVERRIDES="mscoree,mshtml="
+						if [ -n "''${WAYLAND_DISPLAY:-}" ]; then
+							unset DISPLAY
+						fi
+						${emu} "${pkgs.lak}/bin/${name}${exe}" "$@"
+					'';
+				in
+				{
+					type = "app";
+					program = if pkgs.buildSystem == pkgs.hostSystem
+						then "${pkgs.lak}/bin/${name}${exe}"
+						else "${wrapped}/bin/${name}";
+					meta.description = desc;
+				}) programs));
+	in
+	{
+		inherit packages apps;
 	};
 }
