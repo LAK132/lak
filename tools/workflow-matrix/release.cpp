@@ -13,7 +13,7 @@ int main()
 	          .setups = {{.name          = "release"s,
 	                      .setup_options = {},
 	                      .build_type    = build_type_t::release}},
-	          .target = "lak-windows-x86_64"s,
+	          .target = "cross-x86_64-windows.lak"s,
 	          .run    = "wine install/bin/lak_test.exe --help ; "
 	                    "wine install/bin/lak_test.exe --testall"s,
 	        },

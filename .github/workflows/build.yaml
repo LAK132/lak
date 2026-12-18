@@ -80,7 +80,7 @@ jobs:
 
       # --- target specific setup ---
 
-      - if: matrix.host.nixpkgs != ''
+      - if: matrix.host.nixpkgs != '' && matrix.target != ''
         run: |
           nix build ".#${{ matrix.target }}"
       - if: matrix.host.nixpkgs == ''
