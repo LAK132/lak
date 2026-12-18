@@ -124,7 +124,24 @@
 			hostPackages =
 				if buildSystem == hostSystem
 				then buildPackages
-				else import nixpkgs { localSystem = buildSystem; crossSystem = hostSystem; };
+				else import nixpkgs {
+					localSystem = buildSystem;
+					crossSystem = hostSystem;
+					overlays = [
+						(final: prev: {
+							ibus = if (final.stdenv.hostPlatform.isLinux && final.stdenv.buildPlatform != final.stdenv.hostPlatform)
+								then prev.ibus.overrideAttrs (old: {
+									makeFlags = (old.makeFlags or []) ++ [
+										"VALAFLAGS=--vapidir=${buildPackages.ibus.dev}/share/vala/vapi"
+									];
+									postConfigure = (old.postConfigure or "") + ''
+										substituteInPlace Makefile --replace-fail "tools " ""
+									'';
+								})
+								else prev.ibus;
+						})
+					];
+				};
 
 			staticStdlib = hostPackages.stdenv.hostPlatform.isMinGW && hostPackages.stdenv.hostPlatform.libc == "ucrt";
 			overrideOptions =
