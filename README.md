@@ -246,6 +246,7 @@ or
 Demo of various features available with `<lak/basic_program.inl>`
 
 [Required feature settings](/README.md#basic-setup):
+- `-Dlak_enable_examples=true`
 - `-Dlak_enable_windowing=true`
 - `-Dlak_enable_imgui=true`
 - `-Dlak_renderer=`
@@ -272,6 +273,7 @@ or
 Roll a ball around a maze of blocks and collect all the coins. Controlled with the arrow keys. Don't fall off!
 
 [Required feature settings](/README.md#basic-setup):
+- `-Dlak_enable_examples=true`
 - `-Dlak_enable_windowing=true`
 - `-Dlak_enable_imgui=true`
 - `-Dlak_renderer=opengl`
@@ -302,6 +304,7 @@ See [examples/ball-game/assets/map.ppm](/examples/ball-game/assets/map.ppm) for 
 Demo of the Cobalt Renderer integration. Will attempt to open a window for every enabled renderer simultaneously.
 
 [Required feature settings](/README.md#basic-setup):
+- `-Dlak_enable_examples=true`
 - `-Dlak_enable_windowing=true`
 - `-Dlak_enable_imgui=true`
 - `-Dlak_renderer=cobalt`
@@ -331,6 +334,7 @@ or
 Inspector for Minolta RD-175 `.MDC` raw files.
 
 [Required feature settings](/README.md#basic-setup):
+- `-Dlak_enable_examples=true`
 - `-Dlak_enable_windowing=true`
 - `-Dlak_enable_imgui=true`
 - `-Dlak_enable_stb=true`
@@ -354,6 +358,7 @@ or
 Inspector for `.nbt` files.
 
 [Required feature settings](/README.md#basic-setup):
+- `-Dlak_enable_examples=true`
 - `-Dlak_enable_windowing=true`
 - `-Dlak_enable_imgui=true`
 
@@ -375,6 +380,7 @@ or
 Inspector for TIFF 6, TIFF/EP and DNG 1.7.1.0 image files.
 
 [Required feature settings](/README.md#basic-setup):
+- `-Dlak_enable_examples=true`
 - `-Dlak_enable_windowing=true`
 - `-Dlak_enable_imgui=true`
 
