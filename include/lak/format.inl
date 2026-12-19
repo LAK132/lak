@@ -12,10 +12,6 @@
 #include <stddef.h>
 #include <system_error>
 
-#ifdef __MINGW32__
-using std::nullptr_t;
-#endif
-
 template<typename T, typename CHAR>
 requires requires(const T obj) {
 	{
@@ -87,15 +83,15 @@ static_assert(lak::concepts::static_formattable<bool, char8_t>);
 static_assert(lak::concepts::formattable<bool, char8_t>);
 
 template<typename CHAR>
-struct lak::format_traits<nullptr_t, CHAR>
+struct lak::format_traits<lak::nullptr_t, CHAR>
 {
-	static lak::string<CHAR> to_string(nullptr_t)
+	static lak::string<CHAR> to_string(lak::nullptr_t)
 	{
 		return lak::strconv<CHAR>("nullptr"_view);
 	}
 };
-static_assert(lak::concepts::static_formattable<nullptr_t, char8_t>);
-static_assert(lak::concepts::formattable<nullptr_t, char8_t>);
+static_assert(lak::concepts::static_formattable<lak::nullptr_t, char8_t>);
+static_assert(lak::concepts::formattable<lak::nullptr_t, char8_t>);
 
 namespace lak
 {
