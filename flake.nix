@@ -1,14 +1,13 @@
 {
 	inputs = {
 		nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
-		# lak-meson2nix = {
-		# 	url = "github:LAK132/lak?ref=82da0d26b57733da662e5bafe39dfb20acb8f7da";
-		# 	inputs.nixpkgs.follows = "nixpkgs";
-		# };
+		lak-meson2nix = {
+			url = "github:LAK132/lak?ref=26c9031a7a208a8a3b9ab1b6c16891aaea4a6f87";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
 	};
 
-	# outputs = { self, nixpkgs, lak-meson2nix }:
-	outputs = { self, nixpkgs }:
+	outputs = { self, nixpkgs, lak-meson2nix }:
 	let
 		lib = nixpkgs.lib;
 
@@ -85,8 +84,7 @@
 					];
 				};
 
-			# meson2nix = lak-meson2nix.packages.${buildSystem}.meson2nix;
-			meson2nix = hostPackages.buildPackages.callPackage ./nix/meson2nix.nix {};
+			meson2nix = lak-meson2nix.packages.${buildSystem}.meson2nix;
 
 			default-options =
 				(meson2nix.makeBool "lak_enable_tests" true) //
