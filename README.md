@@ -8,6 +8,7 @@ Please make sure you have read the [basic setup guide](/README.md#basic-setup) b
 	- [Windows](/README.md#windows)
 	- [Linux](/README.md#most-linux-distros)
 		- [NixOS](/README.md#nixos)
+			- [Flake](/README.md#flake)
 	- [MacOS](/README.md#macos)
 - [Tools](/README.md#tools)
 	- [asc2csv](/README.md#asc2csv)
@@ -97,11 +98,52 @@ Install LLVM (at least `llvm@20` recommended) with homebrew
 
 #### NixOS
 
+To follow the rest of the instructions in this README:
 ```
 nix-shell
 ./setup.sh auto <feature settings>
 ./compile.sh <target>
 ```
+
+With `nix develop`:
+```
+nix develop .#lak
+( rm -rf build ; runPhase configurePhase )
+( cd build && runPhase buildPhase )
+./outputs/out/bin/<program>
+```
+
+Cross compile for Windows x86_64:
+```
+nix develop .#cross-x86_64-windows.lak
+( rm -rf build ; runPhase configurePhase )
+( cd build && runPhase buildPhase )
+```
+
+##### Flake
+
+`.packages.lak` (`nix build .#lak`) is the main package.
+
+`.packages.meson2nix` (`nix build .#meson2nix`) can be used for processing meson options/wraps from
+within nix. It is a separate package so it can be built quickly.
+
+`.packages.cross-<target>.<pkg>` are cross compilation targets for each of
+the packages:
+- `.packages.cross-x86_64-windows.<pkg>` (`nix build .#cross-x86_64-windows.<pkg>`)
+- `.packages.cross-aarch-windows.<pkg>` (`nix build .#cross-aarch64-windows.<pkg>`)
+- `.packages.cross-x86_64-linux.<pkg>` (`nix build .#cross-x86_64-linux.<pkg>`)
+- `.packages.cross-aarch-linux.<pkg>` (`nix build .#cross-aarch64-linux.<pkg>`)
+
+`.apps` contains each of the binaries in `lak_install_targets`,
+in addition to cross compilation targets:
+- `.apps.cross-x86_64-windows.<app>` (`nix run .#cross-x86_64-windows.<app>`): cross compile `<app>` and run under wine
+- `.apps.cross-aarch64-windows.<app>` (`nix run .#cross-aarch64-windows.<app>`): (untested)
+- `.apps.cross-x86_64-linux.<app>` (`nix run .#cross-x86_64-linux.<app>`): (untested)
+- `.apps.cross-aarch64-linux.<app>` (`nix run .#cross-aarch64-linux.<app>`): (untested)
+
+Windows cross targets statically link MinGW, libstdc++/libc++, and libgcc/libunwind so that they only depend on UCRT.
+
+[`meson2nix` docs](/docs/meson2nix.md)
 
 ## Tools
 

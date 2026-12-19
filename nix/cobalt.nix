@@ -8,9 +8,9 @@
 let
 	cobaltCacheDir = "External/Cache";
 
-	cobaltWrapBase = meson2nix.fetchWrap ./../. "Cobalt";
+	cobaltWrapBase = meson2nix.fetchWrap ./../subprojects "Cobalt";
 	cobaltWrap = if stdenv.hostPlatform.isMinGW
-		then meson2nix.wrapApplyDiffs cobaltWrapBase [
+		then meson2nix.wrapApplyPatches cobaltWrapBase [
 			./../subprojects/packagefiles/cobalt/0001-Don-t-cross-compile-Direct3D12-renderer.patch
 			./../subprojects/packagefiles/cobalt/0002-Don-t-cross-compile-PDBs.patch
 		]

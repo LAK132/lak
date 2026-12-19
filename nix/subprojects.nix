@@ -55,7 +55,7 @@ let
 		"stb-f1c79c0"
 	] ++ pkgs.lib.optionals opts.lak_enable_godot_cpp [
 		"godot-cpp-4.5.0"
-	]) (w: meson2nix.fetchWrap ./../. w));
+	]) (w: meson2nix.fetchWrap ./../subprojects w));
 in
 {
 	inherit

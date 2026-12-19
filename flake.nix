@@ -1,13 +1,14 @@
 {
 	inputs = {
 		nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
-		lak-meson2nix = {
-			url = "github:LAK132/lak?ref=82da0d26b57733da662e5bafe39dfb20acb8f7da";
-			inputs.nixpkgs.follows = "nixpkgs";
-		};
+		# lak-meson2nix = {
+		# 	url = "github:LAK132/lak?ref=82da0d26b57733da662e5bafe39dfb20acb8f7da";
+		# 	inputs.nixpkgs.follows = "nixpkgs";
+		# };
 	};
 
-	outputs = { self, nixpkgs, lak-meson2nix }:
+	# outputs = { self, nixpkgs, lak-meson2nix }:
+	outputs = { self, nixpkgs }:
 	let
 		lib = nixpkgs.lib;
 
@@ -61,7 +62,31 @@
 
 		packages = forAllPackages (buildSystem: hostSystem:
 		let
-			meson2nix = lak-meson2nix.packages.${buildSystem}.meson2nix;
+			buildPackages = nixpkgs.legacyPackages.${buildSystem};
+			hostPackages =
+				if buildSystem == hostSystem
+				then buildPackages
+				else import nixpkgs {
+					localSystem = buildSystem;
+					crossSystem = hostSystem;
+					overlays = [
+						(final: prev: {
+							ibus = if (final.stdenv.hostPlatform.isLinux && final.stdenv.buildPlatform != final.stdenv.hostPlatform)
+								then prev.ibus.overrideAttrs (old: {
+									makeFlags = (old.makeFlags or []) ++ [
+										"VALAFLAGS=--vapidir=${buildPackages.ibus.dev}/share/vala/vapi"
+									];
+									postConfigure = (old.postConfigure or "") + ''
+										substituteInPlace Makefile --replace-fail "tools " ""
+									'';
+								})
+								else prev.ibus;
+						})
+					];
+				};
+
+			# meson2nix = lak-meson2nix.packages.${buildSystem}.meson2nix;
+			meson2nix = hostPackages.buildPackages.callPackage ./nix/meson2nix.nix {};
 
 			default-options =
 				(meson2nix.makeBool "lak_enable_tests" true) //
@@ -119,29 +144,6 @@
 			options-darwin = default-options //
 				(meson2nix.makeArray "cobalt_support" ["AppKit"]) //
 				(meson2nix.makeArray "cobalt_renderer" ["OpenGL3" "Vulkan"]);
-
-			buildPackages = nixpkgs.legacyPackages.${buildSystem};
-			hostPackages =
-				if buildSystem == hostSystem
-				then buildPackages
-				else import nixpkgs {
-					localSystem = buildSystem;
-					crossSystem = hostSystem;
-					overlays = [
-						(final: prev: {
-							ibus = if (final.stdenv.hostPlatform.isLinux && final.stdenv.buildPlatform != final.stdenv.hostPlatform)
-								then prev.ibus.overrideAttrs (old: {
-									makeFlags = (old.makeFlags or []) ++ [
-										"VALAFLAGS=--vapidir=${buildPackages.ibus.dev}/share/vala/vapi"
-									];
-									postConfigure = (old.postConfigure or "") + ''
-										substituteInPlace Makefile --replace-fail "tools " ""
-									'';
-								})
-								else prev.ibus;
-						})
-					];
-				};
 
 			staticStdlib = hostPackages.stdenv.hostPlatform.isMinGW && hostPackages.stdenv.hostPlatform.libc == "ucrt";
 			overrideOptions =

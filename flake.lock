@@ -1,26 +1,5 @@
 {
   "nodes": {
-    "lak-meson2nix": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1797046905,
-        "narHash": "sha256-RiX4XqO6RKerf2m/2D5b1Q37mQxn69sTjhge3NaUjEE=",
-        "owner": "LAK132",
-        "repo": "lak",
-        "rev": "82da0d26b57733da662e5bafe39dfb20acb8f7da",
-        "type": "github"
-      },
-      "original": {
-        "owner": "LAK132",
-        "ref": "82da0d26b57733da662e5bafe39dfb20acb8f7da",
-        "repo": "lak",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796840808,
@@ -39,7 +18,6 @@
     },
     "root": {
       "inputs": {
-        "lak-meson2nix": "lak-meson2nix",
         "nixpkgs": "nixpkgs"
       }
     }

@@ -48,51 +48,51 @@ let
 	wrap2nix = "${pkg}/bin/wrap2nix";
 	readWrap = w: import (pkgs.runCommand "wrap2nix" {} ''${wrap2nix} "${w}" "$out"'');
 
-	applyWrapDiffs = parent: name: wrap: src: if wrap?diff_files then (pkgs.applyPatches {
+	applyWrapDiffs = subprojects: name: wrap: src: if wrap?diff_files then (pkgs.applyPatches {
 		name = "patched-${name}";
 		src = src;
-		patches = pkgs.lib.forEach (pkgs.lib.flatten [wrap.diff_files]) (diff: "${parent}/subprojects/packagefiles/${diff}");
+		patches = pkgs.lib.forEach (pkgs.lib.flatten [wrap.diff_files]) (diff: "${subprojects}/packagefiles/${diff}");
 	}) else src;
-	applyWrapPatches = parent: wrap: if wrap?patch_directory then ''
-		cp -r "${parent}/subprojects/packagefiles/${wrap.patch_directory}/." "$out/"
+	applyWrapPatches = subprojects: wrap: if wrap?patch_directory then ''
+		cp -r "${subprojects}/packagefiles/${wrap.patch_directory}/." "$out/"
 	'' else "";
-	fetchGitWrap = parent: name: wrap-git:
+	fetchGitWrap = subprojects: name: wrap-git:
 		assert lib.assertMsg (wrap-git?url) "${name}.wrap is missing url";
 		assert lib.assertMsg (wrap-git?revision) "${name}.wrap is missing revision";
 		assert lib.assertMsg (wrap-git?nix-hash) "${name}.wrap is missing nix-hash";
-		applyWrapDiffs parent name wrap-git (pkgs.fetchgit {
+		applyWrapDiffs subprojects name wrap-git (pkgs.fetchgit {
 			url = wrap-git.url;
 			rev = wrap-git.revision;
 			hash = wrap-git.nix-hash;
 			deepClone = if wrap-git?depth then wrap-git.depth != "1" else false;
-			postFetch = applyWrapPatches parent wrap-git;
+			postFetch = applyWrapPatches subprojects wrap-git;
 		});
-	fetchFileWrap = parent: name: wrap-file:
+	fetchFileWrap = subprojects: name: wrap-file:
 		assert lib.assertMsg (wrap-file?source_url) "${name}.wrap is missing source_url";
 		assert lib.assertMsg (wrap-file?nix-hash) "${name}.wrap is missing nix-hash";
-		applyWrapDiffs parent name wrap-file (pkgs.fetchzip {
+		applyWrapDiffs subprojects name wrap-file (pkgs.fetchzip {
 			name = name;
 			url = wrap-file.source_url;
 			hash = wrap-file.nix-hash;
-			postFetch = applyWrapPatches parent wrap-file;
+			postFetch = applyWrapPatches subprojects wrap-file;
 			stripRoot = true; # :TODO:
 		});
-	fetchWrap = parent: name:
+	fetchWrap = subprojects: name:
 		let
-			wrap-nix1 = readWrap "${parent}/subprojects/${name}.wrap";
+			wrap-nix1 = readWrap "${subprojects}/${name}.wrap";
 			wrap-nix = if wrap-nix1?wrap-redirect
-				then readWrap "${parent}/subprojects/${wrap-nix1.wrap-redirect.filename}"
+				then readWrap "${subprojects}/${wrap-nix1.wrap-redirect.filename}"
 				else wrap-nix1;
 			src =
-				if wrap-nix?wrap-git  then (fetchGitWrap  parent name wrap-nix.wrap-git) else
-				if wrap-nix?wrap-file then (fetchFileWrap parent name wrap-nix.wrap-file) else
+				if wrap-nix?wrap-git  then (fetchGitWrap  subprojects name wrap-nix.wrap-git) else
+				if wrap-nix?wrap-file then (fetchFileWrap subprojects name wrap-nix.wrap-file) else
 				null;
 		in
 		{
 			name = name;
 			src = src;
 		};
-	wrapApplyDiffs = wrap: patches: {
+	wrapApplyPatches = wrap: patches: {
 		name = wrap.name;
 		src = pkgs.applyPatches {
 			name = "patched-${wrap.name}";
@@ -160,7 +160,7 @@ in
 	inherit
 		readWrap
 		fetchWrap
-		wrapApplyDiffs
+		wrapApplyPatches
 		symlinkWrap
 		symlinkSubproject
 
