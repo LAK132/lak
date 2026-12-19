@@ -126,6 +126,8 @@ or
 
 ### ebnf2cpp
 
+[eBFN language docs](/docs/ebnf.md)
+
 Reads in a semi-custom EBNF grammar description language and uses it to generate `lak::dsl::` headers.
 
 [Setup the build directory](/README.md#basic-setup) then
