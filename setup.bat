@@ -52,6 +52,11 @@ if "%~1"=="gcc" (
   goto run
 )
 
+if "%~1"=="auto" (
+  shift
+  goto run
+)
+
 goto usage
 
 :run

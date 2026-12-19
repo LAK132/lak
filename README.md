@@ -8,7 +8,6 @@ Please make sure you have read the [basic setup guide](/README.md#basic-setup) b
 	- [Windows](/README.md#windows)
 	- [Linux](/README.md#most-linux-distros)
 		- [NixOS](/README.md#nixos)
-			- [Flake](/README.md#flake)
 	- [MacOS](/README.md#macos)
 - [Tools](/README.md#tools)
 	- [asc2csv](/README.md#asc2csv)
@@ -24,6 +23,10 @@ Please make sure you have read the [basic setup guide](/README.md#basic-setup) b
 	- [tiff-view](/README.md#tiff-view)
 - [Using `lak::`](/README.md#using-lak)
 - [Advanced setup](/README.md#advanced-setup)
+	- [Windows](/README.md#windows-advanced)
+	- [Linux](/README.md#linux-advanced)
+	- [Nix](/README.md#nix)
+	- [MacOS](/README.md#macos-advanced)
 	- [Cross compiling](/README.md#cross-compiling)
 		- [Emscripten](/README.md#emscripten)
 	- [Tests](/README.md#build-with-tests)
@@ -98,52 +101,11 @@ Install LLVM (at least `llvm@20` recommended) with homebrew
 
 #### NixOS
 
-To follow the rest of the instructions in this README:
 ```
 nix-shell
 ./setup.sh auto <feature settings>
 ./compile.sh <target>
 ```
-
-With `nix develop`:
-```
-nix develop .#lak
-( rm -rf build ; runPhase configurePhase )
-( cd build && runPhase buildPhase )
-./outputs/out/bin/<program>
-```
-
-Cross compile for Windows x86_64:
-```
-nix develop .#cross-x86_64-windows.lak
-( rm -rf build ; runPhase configurePhase )
-( cd build && runPhase buildPhase )
-```
-
-##### Flake
-
-`.packages.lak` (`nix build .#lak`) is the main package.
-
-`.packages.meson2nix` (`nix build .#meson2nix`) can be used for processing meson options/wraps from
-within nix. It is a separate package so it can be built quickly.
-
-`.packages.cross-<target>.<pkg>` are cross compilation targets for each of
-the packages:
-- `.packages.cross-x86_64-windows.<pkg>` (`nix build .#cross-x86_64-windows.<pkg>`)
-- `.packages.cross-aarch-windows.<pkg>` (`nix build .#cross-aarch64-windows.<pkg>`)
-- `.packages.cross-x86_64-linux.<pkg>` (`nix build .#cross-x86_64-linux.<pkg>`)
-- `.packages.cross-aarch-linux.<pkg>` (`nix build .#cross-aarch64-linux.<pkg>`)
-
-`.apps` contains each of the binaries in `lak_install_targets`,
-in addition to cross compilation targets:
-- `.apps.cross-x86_64-windows.<app>` (`nix run .#cross-x86_64-windows.<app>`): cross compile `<app>` and run under wine
-- `.apps.cross-aarch64-windows.<app>` (`nix run .#cross-aarch64-windows.<app>`): (untested)
-- `.apps.cross-x86_64-linux.<app>` (`nix run .#cross-x86_64-linux.<app>`): (untested)
-- `.apps.cross-aarch64-linux.<app>` (`nix run .#cross-aarch64-linux.<app>`): (untested)
-
-Windows cross targets statically link MinGW, libstdc++/libc++, and libgcc/libunwind so that they only depend on UCRT.
-
-[`meson2nix` docs](/docs/meson2nix.md)
 
 ## Tools
 
@@ -399,7 +361,7 @@ or
 
 ## Advanced setup
 
-To specify compilers manually:
+### Windows advanced
 
 ```
 set CC=<C compiler>
@@ -409,6 +371,15 @@ set CXX_FOR_BUILD=<C++ compiler>
 setup.bat auto
 compile.bat <target>
 ```
+
+```
+set CC_FOR_BUILD=<build C compiler>
+set CXX_FOR_BUILD=<build C++ compiler>
+setup.bat auto --cross-file=<host system cross file>
+compile.bat <target>
+```
+
+### Linux advanced
 
 ```
 export CC=<C compiler>
@@ -426,7 +397,69 @@ export CXX_FOR_BUILD=<build C++ compiler>
 ./compile.sh <target>
 ```
 
-MacOS example:
+### Nix
+
+#### Flake
+
+`.packages.lak` (`nix build .#lak`) is the main package.
+
+`.packages.meson2nix` (`nix build .#meson2nix`) can be used for processing meson options/wraps from
+within nix. It is a separate package so it can be built quickly. [`meson2nix` docs](/docs/meson2nix.md).
+
+`.packages.cross-<target>.<pkg>` are cross compilation targets for each of
+the packages:
+- `.packages.cross-x86_64-windows.<pkg>` (`nix build .#cross-x86_64-windows.<pkg>`)
+- `.packages.cross-aarch-windows.<pkg>` (`nix build .#cross-aarch64-windows.<pkg>`)
+- `.packages.cross-x86_64-linux.<pkg>` (`nix build .#cross-x86_64-linux.<pkg>`)
+- `.packages.cross-aarch-linux.<pkg>` (`nix build .#cross-aarch64-linux.<pkg>`)
+
+`.apps` contains each of the binaries in `lak_install_targets`,
+in addition to cross compilation targets:
+- `.apps.cross-x86_64-windows.<app>` (`nix run .#cross-x86_64-windows.<app>`): cross compile `<app>` and run under wine
+- `.apps.cross-aarch64-windows.<app>` (`nix run .#cross-aarch64-windows.<app>`): (untested)
+- `.apps.cross-x86_64-linux.<app>` (`nix run .#cross-x86_64-linux.<app>`): (untested)
+- `.apps.cross-aarch64-linux.<app>` (`nix run .#cross-aarch64-linux.<app>`): (untested)
+
+#### `nix run`
+
+Native:
+```
+nix run github:LAK132/lak#basic_program
+```
+
+Cross compile for Windows x86_64 and run under Wine:
+```
+nix run github:LAK132/lak#cross-x86_64-windows.basic_program
+```
+
+#### `nix build`
+
+```
+nix build github:LAK132/lak
+```
+
+#### `nix develop`
+
+Native:
+```
+nix develop .
+( rm -rf build ; runPhase configurePhase )
+( cd build && runPhase buildPhase )
+./outputs/out/bin/<program>
+```
+
+Cross compile for Windows x86_64:
+```
+nix develop .#cross-x86_64-windows.lak
+( rm -rf build ; runPhase configurePhase )
+( cd build && runPhase buildPhase )
+```
+
+Windows cross targets statically link MinGW, libstdc++/libc++, and libgcc/libunwind so that they only depend on UCRT.
+
+### MacOS advanced
+
+Use `llvm@<version>` for a specific version of of LLVM. `llvm@20` or higher is recommended.
 
 ```
 export CC=$(brew --prefix llvm@20)/bin/clang
@@ -436,8 +469,6 @@ export CXX_FOR_BUILD=$(brew --prefix llvm@20)/bin/clang++
 ./setup.sh auto
 ./compile.sh <target>
 ```
-
-Use `llvm@<version>` for a specific version of of LLVM. `llvm@20` or higher is recommended.
 
 ### Cross compiling
 
