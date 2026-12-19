@@ -20,6 +20,6 @@ foreach type, comps : compilers
 endforeach
 ebnf2cpp = generator(
 	lak_ebnf2cpp,
-	output: '@BASENAME@.ebnf.hpp',
+	output: '@PLAINNAME@.hpp',
 	arguments: ['@INPUT@', '@OUTPUT@', '@EXTRA_ARGS@'],
 )

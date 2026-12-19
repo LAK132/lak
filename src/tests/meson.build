@@ -35,6 +35,9 @@ laktestcore = static_library(
 		'com_ptr.cpp',
 		'compare.cpp',
 		'const_string.cpp',
+		'embed.cpp',
+		embed.process('embed.txt', extra_args: [
+			'str', 'char8_t', 'meow', 'embed_test']),
 		'format.cpp',
 		'functional.cpp',
 		'integer_range.cpp',

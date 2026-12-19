@@ -11,11 +11,27 @@ if not get_option('lak_enable_imgui')
 	subdir_done()
 endif
 
+# ball_game_assets = 'assets_embed.cpp'
+ball_game_assets = [
+	embed.process('assets'/'ball.ppm',  extra_args: ['raw', 'uint8_t', 'ball_ppm', 'bga']),
+	embed.process('assets'/'coin.ppm',  extra_args: ['raw', 'uint8_t', 'coin_ppm', 'bga']),
+	embed.process('assets'/'cube.ppm',  extra_args: ['raw', 'uint8_t', 'cube_ppm', 'bga']),
+	embed.process('assets'/'map.ppm',   extra_args: ['raw', 'uint8_t', 'map_ppm',  'bga']),
+
+	embed.process('assets'/'ball.obj',  extra_args: ['raw', 'char8_t', 'ball_obj', 'bga']),
+	embed.process('assets'/'coin.obj',  extra_args: ['raw', 'char8_t', 'coin_obj', 'bga']),
+	embed.process('assets'/'cube.obj',  extra_args: ['raw', 'char8_t', 'cube_obj', 'bga']),
+
+	embed.process('assets'/'frag.glsl', extra_args: ['str', 'char',    'fshader',  'bga']),
+	embed.process('assets'/'vert.glsl', extra_args: ['str', 'char',    'vshader',  'bga']),
+]
+
 executable(
 	'ball-game',
 	[
 		'main.cpp',
 		'space.cpp',
+		ball_game_assets,
 	],
 	dependencies: [
 		lak_dep,

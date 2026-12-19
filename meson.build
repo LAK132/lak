@@ -358,6 +358,7 @@ subdir('src')
 dependencies += lakcore_dep
 
 subdir('tools'/'ebnf2cpp')
+subdir('tools'/'embed')
 
 subdir('src'/'lisk')
 dependencies += laklisk_dep

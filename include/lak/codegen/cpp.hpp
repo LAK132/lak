@@ -325,6 +325,27 @@ namespace lak
 				return *this;
 			}
 
+			cpp_writer &push_c_array_declaration(
+			  lak::string_view<CHAR> type,
+			  lak::string_view<CHAR> name,
+			  lak::optional<size_t> size = lak::nullopt,
+			  bool start_newline         = true)
+			{
+				if (start_newline) write_indent_newline();
+				write(type);
+				write(u8" "_view);
+				write(name);
+				if_let_some (auto sz, size)
+				{
+					write(lak::fmt<u8"[{}]">(sz));
+				}
+				else
+					write(u8"[]"_view);
+				write(u8" ="_view);
+				_push_scope(declaration_scope(), CHAR(' '));
+				return *this;
+			}
+
 			cpp_writer &pop_declaration()
 			{
 				_pop_scope<declaration_scope>(false, CHAR(';'));

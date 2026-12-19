@@ -23,6 +23,7 @@
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
 
+#include "assets.hpp"
 #include "space.hpp"
 
 enum state_t
@@ -255,58 +256,22 @@ lak::image3_t map_texture;
 
 lak::optional<std::thread> asset_loader;
 
-namespace bga
-{
-	constexpr uint8_t ball_ppm[] = {
-#embed "assets/ball.ppm"
-	};
-	constexpr uint8_t coin_ppm[] = {
-#embed "assets/coin.ppm"
-	};
-	constexpr uint8_t cube_ppm[] = {
-#embed "assets/cube.ppm"
-	};
-	constexpr uint8_t map_ppm[] = {
-#embed "assets/map.ppm"
-	};
-
-	constexpr char8_t ball_obj[] = {
-#embed "assets/ball.obj" suffix(, )
-	  0};
-	constexpr char8_t coin_obj[] = {
-#embed "assets/coin.obj" suffix(, )
-	  0};
-	constexpr char8_t cube_obj[] = {
-#embed "assets/cube.obj" suffix(, )
-	  0};
-
-	constexpr char vshader[] = {
-#embed "assets/vert.glsl" suffix(, )
-	  0};
-	constexpr char fshader[] = {
-#embed "assets/frag.glsl" suffix(, )
-	  0};
-}
-
 void load_assets()
 {
 	if (map_source.empty())
 	{
-		auto sp = lak::span<const byte_t>(lak::span<const uint8_t>(bga::map_ppm));
+		auto sp    = lak::span<const byte_t>(bga::map_ppm);
 		map_source = lak::array<byte_t>(sp.begin(), sp.end());
 	}
 
-	ball_texture = load_texture3(
-	  lak::span<const byte_t>(lak::span<const uint8_t>(bga::ball_ppm)));
-	ball_vertices = load_model(lak::u8string_view::from_c_str(bga::ball_obj));
+	ball_texture  = load_texture3(lak::span<const byte_t>(bga::ball_ppm));
+	ball_vertices = load_model(bga::ball_obj);
 
-	cube_texture = load_texture3(
-	  lak::span<const byte_t>(lak::span<const uint8_t>(bga::cube_ppm)));
-	cube_vertices = load_model(lak::u8string_view::from_c_str(bga::cube_obj));
+	cube_texture  = load_texture3(lak::span<const byte_t>(bga::cube_ppm));
+	cube_vertices = load_model(bga::cube_obj);
 
-	coin_texture = load_texture3(
-	  lak::span<const byte_t>(lak::span<const uint8_t>(bga::coin_ppm)));
-	coin_vertices = load_model(lak::u8string_view::from_c_str(bga::coin_obj));
+	coin_texture  = load_texture3(lak::span<const byte_t>(bga::coin_ppm));
+	coin_vertices = load_model(bga::coin_obj);
 
 	map_texture = load_texture3(lak::span(map_source));
 
