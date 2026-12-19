@@ -86,6 +86,12 @@ namespace lak
 		constexpr static string_view from_c_str(
 		  const CHAR *str, size_t max_length = lak::dynamic_extent);
 
+		template<size_t N>
+		constexpr static string_view from_c_arr(const CHAR (&str)[N])
+		{
+			return string_view(str, str + N - 1);
+		}
+
 		constexpr const CHAR &operator[](size_t index) const
 		{
 			return _value[index];
